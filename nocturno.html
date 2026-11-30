@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ANVINEZ — Archivo nocturno · Propuesta 03</title>
+  <meta name="description" content="Galería de arte íntima e inmersiva para ANVINEZ.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css"><script src="js/app.js" defer></script>
+</head>
+<body class="site site--nocturno" data-theme="nocturno">
+  <div class="demo-strip"><span>PROPUESTA VISUAL / 03</span><nav aria-label="Cambiar propuesta"><a href="index.html">← LOS TRES DISEÑOS</a><a href="editorial.html">01</a><a href="manifesto.html">02</a><a href="nocturno.html" aria-current="page">03</a></nav><span class="demo-strip__tag">MAQUETA · NO SE ENVÍAN DATOS</span></div>
+  <header class="main-header" id="inicio"><a class="brand" href="#inicio">ANVINEZ<span class="brand__star">✳</span></a><span class="header-legend">UNA PRESENCIA SIN ROSTRO</span><nav class="main-nav" aria-label="Navegación"><a href="#obra">COLECCIÓN</a><a href="#concepto">UNIVERSO</a><button class="nav-contact" type="button" data-contact>CONTACTAR ↗</button></nav></header>
+  <main>
+    <section class="hero hero--nocturno" aria-labelledby="hero-title"><div class="ambient ambient--one"></div><div class="ambient ambient--two"></div><div class="nocturno-hero__intro">ESTUDIO DE IMÁGENES <span>◆</span> ANVINEZ / VOL. 01</div><div class="nocturno-hero__type"><p>HAY MIRADAS QUE NO SE OLVIDAN.</p><h1 id="hero-title">La imagen<br><em>también</em><br>nos mira<span>.</span></h1><a href="#obra" class="circle-cta" aria-label="Explorar colección">↗<small>EXPLORAR</small></a></div><figure class="nocturno-hero__work"><img src="assets/game-over.jpg" alt="Pintura Game Over con figura recostada"><figcaption>FIG. 01 — GAME OVER / ANVINEZ</figcaption></figure><div class="nocturno-hero__bottom"><span>01 / 03 — EXPERIMENTAR SIN DEFINIR</span><span>DESLIZA PARA DESCUBRIR ↓</span></div></section>
+    <section class="gallery-section" id="obra"><div class="section-topline"><div><p class="section-kicker">/ COLECCIÓN ABIERTA</p><h2>Un archivo<br><em>de miradas.</em></h2></div><div class="gallery-note"><span>VOL. 01 — <b data-artwork-count>05</b> PIEZAS</span><p>Imágenes que se quedan incluso cuando dejamos de mirar. Una selección visual para explorar despacio.</p></div></div><div class="filters" aria-label="Filtrar obras"><button type="button" data-filter="Todas" aria-pressed="true" class="is-active">Todas las piezas</button><button type="button" data-filter="Rostros" aria-pressed="false">Rostros</button><button type="button" data-filter="Relatos" aria-pressed="false">Relatos</button><button type="button" data-filter="Objetos" aria-pressed="false">Objetos</button></div><div id="art-grid" class="art-grid"></div></section>
+    <section class="manifesto-block" id="concepto"><p class="manifesto-block__index">NOTAS SOBRE UNA IDENTIDAD</p><div class="manifesto-block__content"><span class="manifesto-block__symbol">✳</span><h2>Hay nombres<br>que no necesitan<br><em>una cara.</em></h2><p>ANVINEZ es un punto de encuentro entre lo reconocible y lo extraño. Cada obra propone una pregunta; ninguna exige una respuesta.</p><small>* Texto provisional que se revisará con la persona artista.</small></div><div class="manifesto-block__image"><img src="assets/reposo.jpg" alt="Retrato de figura apoyada sobre un brazo"></div></section>
+    <section class="closing-cta"><span>EL SIGUIENTE PASO</span><h2>La conversación<br><em>empieza mirando.</em></h2><button type="button" data-contact>CONSULTAR UNA OBRA ↗</button></section>
+  </main>
+  <footer class="site-footer"><span>ANVINEZ © <span data-year>2026</span></span><span>ARCHIVO VISUAL / SIN ETIQUETAS</span><a href="#inicio">REGRESAR AL INICIO ↑</a></footer>
+    <dialog class="art-dialog" id="work-dialog" aria-labelledby="detail-title">
+    <div class="art-dialog__inner">
+      <button class="dialog-close" type="button" data-close-dialog aria-label="Cerrar ficha de obra">×</button>
+      <div class="art-dialog__image"><img data-detail-image src="assets/respect-kids.jpg" alt=""></div>
+      <div class="art-dialog__info"><span class="dialog-eyebrow">ANVINEZ / FICHA DE OBRA</span><h2 id="detail-title" data-detail-title></h2><p class="dialog-category" data-detail-category></p><p data-detail-description></p><div class="detail-price"><small>ESTADO Y PRECIO ORIENTATIVOS</small><strong data-detail-price></strong></div><button class="dialog-action" type="button" data-detail-interest>ME INTERESA ESTA OBRA ↗</button><small class="small-caveat">Esta ficha es parte de un prototipo. Los datos se confirmarán con ANVINEZ.</small></div>
+    </div>
+  </dialog>
+  <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
+    <div class="contact-dialog__inner"><button class="dialog-close" type="button" data-close-dialog aria-label="Cerrar formulario">×</button><span class="dialog-eyebrow">ANVINEZ / UNA CONVERSACIÓN</span><h2 id="contact-title">Hablemos <em>de arte.</em></h2><p id="inquiry-work" class="inquiry-work">Consulta general sobre la obra</p>
+      <form id="inquiry-form"><input type="hidden" name="work_id"><div class="form-row"><label>Nombre <input name="nombre" type="text" autocomplete="given-name" placeholder="Tu nombre" required maxlength="80"></label><label>Apellidos <input name="apellidos" type="text" autocomplete="family-name" placeholder="Tus apellidos" required maxlength="120"></label></div><div class="form-row"><label>Correo electrónico <input name="email" type="email" autocomplete="email" placeholder="nombre@ejemplo.com" required maxlength="254"></label><label>Teléfono <input name="telefono" type="tel" autocomplete="tel" placeholder="Opcional" maxlength="35"></label></div><label>Mensaje <textarea name="mensaje" placeholder="Me gustaría conocer más detalles sobre la obra…" rows="4" required maxlength="2000"></textarea></label><label class="consent"><input type="checkbox" required><span>Entiendo que es un formulario de demostración. Ningún dato se enviará o almacenará.</span></label><button class="dialog-action" type="submit">SIMULAR ENVÍO ↗</button><p class="form-status" id="form-status" role="status" hidden></p><small class="small-caveat">En la versión real se añadirá política de privacidad y un sistema de envío seguro.</small></form>
+    </div>
+  </dialog>
+
+</body></html>

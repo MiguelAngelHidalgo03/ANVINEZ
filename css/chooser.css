@@ -1,0 +1,63 @@
+:root {--ink:#1d211e; --cream:#f3f0e9; --accent:#ce5737}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:var(--cream);font-family:'DM Sans',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #e65d3b;outline-offset:4px}
+.smallprint{display:flex;align-items:center;justify-content:space-between;margin:0 auto;padding:24px clamp(22px,4.8vw,86px);font:600 10px/1.5 'Space Grotesk',sans-serif;letter-spacing:.15em;border-bottom:1px solid #c8c5bd}
+.smallprint b{font-size:15px;letter-spacing:-.05em}
+main{max-width:1800px;margin:auto;padding:0 clamp(22px,4.8vw,86px)}
+.intro{padding:clamp(60px,8vw,120px) 0 52px}
+.intro__eyebrow{display:flex;align-items:center;gap:12px;font:700 11px/1.4 'Space Grotesk',sans-serif;letter-spacing:.19em}
+.dot{width:7px;height:7px;border-radius:50%;background:#df5b3a;box-shadow:0 0 0 5px #df5b3a24}
+.intro h1{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(64px,9vw,145px);font-weight:400;line-height:.96;letter-spacing:-.065em;margin:28px 0 35px}
+.intro h1 em{font-weight:400;color:#ce5737}
+.intro__bottom{display:flex;justify-content:space-between;align-items:end;gap:35px}
+.intro__bottom p{max-width:650px;font-size:clamp(16px,1.55vw,21px);line-height:1.55;color:#55554e;margin:0}
+.intro__arrow{font-size:46px;font-weight:300;line-height:1;color:#ce5737}
+.concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+.concept-card{display:block;position:relative;min-width:0;padding:16px;border:1px solid #c8c4ba;transition:transform .35s ease,box-shadow .35s ease,border-color .2s ease;background:#edeae4;overflow:hidden}
+.concept-card:hover{transform:translateY(-8px);box-shadow:0 22px 40px #36332e1b;border-color:#9c978e}
+.concept-card:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#fff9 0,transparent 58%);pointer-events:none;opacity:0;transition:opacity .3s}
+.concept-card:hover:before{opacity:.5}
+.concept-card__head{display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 10px/1.5 'Space Grotesk',sans-serif;letter-spacing:.13em;margin-bottom:16px}
+.concept-card__head span:last-child{font-size:21px}
+.mock{height:clamp(300px,31vw,440px);overflow:hidden;position:relative;border:1px solid #d5d0c6}
+.mock__nav,.mock__foot{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;z-index:2;padding:11px 15px;font:700 8px/1.3 'Space Grotesk',sans-serif;letter-spacing:.075em}
+.mock__nav{top:0}.mock__foot{bottom:0}
+.mock__hero{height:100%;position:relative;overflow:hidden;display:flex;align-items:center}
+.mock__hero img{position:absolute;object-fit:cover;display:block}
+.mock--editorial{background:#f7f5ee;color:#2c2a22}
+.mock--editorial .mock__nav span:first-child{font-family:'DM Serif Display',Georgia,serif;font-size:21px;letter-spacing:-.04em}
+.mock--editorial .mock__hero{padding-left:8%}
+.mock--editorial .mock__text{z-index:1;font-family:'DM Serif Display',Georgia,serif;font-size:clamp(28px,3.8vw,64px);line-height:1.02;letter-spacing:-.06em;transform:translateY(-4px)}
+.mock--editorial .mock__text i{font-weight:400;color:#bb5634}
+.mock--editorial img{right:7%;width:46%;height:62%;top:20%;box-shadow:11px 13px 0 #c6b8a2}
+.mock--manifesto{background:#ffde53;color:#171719;border-color:#171719}
+.mock--manifesto .mock__nav{background:#161719;color:white}
+.mock--manifesto .mock__nav span:first-child{font-size:13px}
+.mock--manifesto .mock__hero{padding-left:7%}
+.mock--manifesto .mock__text{font:800 clamp(38px,4vw,70px)/.86 'Space Grotesk',sans-serif;z-index:1;letter-spacing:-.09em}
+.mock--manifesto .mock__text i{font-style:normal;color:#e23e31;-webkit-text-stroke:1px #171719;text-shadow:3px 3px #171719}
+.mock--manifesto img{right:-6%;top:28%;width:57%;height:52%;object-fit:cover;transform:rotate(8deg);border:7px solid #f9f8f2;box-shadow:7px 7px #171719}
+.mock--manifesto .mock__foot{background:#f54638;color:#171719;border-top:2px solid #171719;white-space:nowrap;overflow:hidden}
+.mock--nocturno{background:radial-gradient(ellipse at 70% 39%,#3b4056,#11151f 75%);color:#e9e1d9;border-color:#39404d}
+.mock--nocturno .mock__nav{color:#e8ddd7}
+.mock--nocturno .mock__hero{padding-left:8%}
+.mock--nocturno .mock__text{font:400 clamp(30px,3.7vw,61px)/.96 'DM Serif Display',Georgia,serif;letter-spacing:-.04em;z-index:1;text-shadow:0 5px 25px #0f1217}
+.mock--nocturno .mock__text i{color:#d1a69b}
+.mock--nocturno img{right:10%;width:47%;height:52%;top:25%;object-fit:contain;box-shadow:0 0 0 8px #111720,0 30px 60px #000b}
+.mock--nocturno .mock__foot{color:#aaa7aa}
+.concept-card__info{display:flex;justify-content:space-between;align-items:end;gap:8px;position:relative;padding:22px 1px 5px}
+.concept-card__info h2{margin:0 0 7px;font:400 clamp(22px,2.1vw,36px)/1.1 'DM Serif Display',Georgia,serif;letter-spacing:-.035em}
+.concept-card__info p{margin:0;color:#6b665f;font-size:11px;line-height:1.4;letter-spacing:.015em}
+.button-pseudo{font:700 9px/1.3 'Space Grotesk',sans-serif;letter-spacing:.03em;white-space:nowrap;padding:11px;border:1px solid #77716a;transition:background .3s,color .3s}
+.concept-card:hover .button-pseudo{background:#22221e;color:#fff}
+.footnote{display:flex;gap:25px;border-top:1px solid #c9c4b8;border-bottom:1px solid #c9c4b8;margin:75px 0 80px;padding:24px 0;color:#595850}
+.footnote span{font:700 11px/1.7 'Space Grotesk',sans-serif;letter-spacing:.12em;min-width:250px;color:#ce5737}
+.footnote p{max-width:780px;font-size:13px;line-height:1.75;margin:0}
+footer{display:flex;justify-content:space-between;gap:20px;padding:28px clamp(22px,4.8vw,86px);background:#242824;color:#eae7e0;font:600 10px/1.6 'Space Grotesk',sans-serif;letter-spacing:.1em}
+@media (max-width:1100px){.concepts{grid-template-columns:repeat(2,minmax(0,1fr))}.mock{height:385px}.mock--editorial .mock__text{font-size:58px}.mock--manifesto .mock__text{font-size:65px}.mock--nocturno .mock__text{font-size:60px}}
+@media (max-width:720px){.concepts{grid-template-columns:1fr}.intro{padding-top:56px}.intro h1{font-size:clamp(64px,14vw,100px)}.intro__bottom p{font-size:16px}.concept-card{padding:13px}.mock{height:clamp(330px,78vw,485px)}.mock--editorial .mock__text{font-size:clamp(55px,10vw,86px)}.mock--manifesto .mock__text{font-size:clamp(60px,11vw,90px)}.mock--nocturno .mock__text{font-size:clamp(52px,10vw,77px)}.concept-card__info h2{font-size:33px}.footnote{display:block;margin:45px 0}.footnote p{margin-top:13px}.smallprint span:last-child{display:none}footer{flex-direction:column}}
+@media (max-width:370px){.mock{height:305px}.concept-card__info{flex-wrap:wrap}.button-pseudo{margin-top:10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
