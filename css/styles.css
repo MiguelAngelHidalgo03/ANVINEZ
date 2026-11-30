@@ -390,3 +390,201 @@ img{max-width:100%;display:block}
 @media (max-width:520px){
   .site--manifesto .hero-art--bottom{bottom:38px}
 }
+
+/* 2026 · Ajustes visuales, usabilidad móvil y propuesta 04 */
+.demo-strip{min-height:44px;justify-content:space-between;align-items:center;padding:6px clamp(18px,4vw,70px)}
+.demo-strip__back{font-size:11px;letter-spacing:.08em;font-weight:700;white-space:nowrap}
+.demo-strip nav a{min-width:37px;min-height:32px;display:grid;place-items:center;padding:5px 8px}
+.main-nav a,.main-nav button{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+.main-nav button{font-size:inherit}
+.form-hint{margin:0;color:#62655e;font-size:12px;line-height:1.55}
+.site--editorial .hero--editorial h1{font-size:clamp(72px,8.3vw,160px);line-height:.95}
+.site--editorial .hero__photo{object-fit:contain;background:#e8e5de}
+.site--editorial .art-grid .work-card:nth-child(1){grid-column:span 7}
+.site--editorial .art-grid .work-card:nth-child(2){grid-column:span 5}
+.site--manifesto{--bg:#f0ede3;--faint:#62605b}
+.site--manifesto .main-header{background:#f0ede3}
+.site--manifesto .hero--manifesto{background:#f0ede3}
+.site--manifesto .manifesto-hero__title h1{font-size:clamp(94px,12.9vw,232px)}
+.site--manifesto .manifesto-hero__title h1>span{color:#e64a34}
+.site--manifesto .manifesto-hero__collage{right:4%}
+.site--manifesto .marquee{background:#e4caa9}
+.site--manifesto .manifesto-block{background:#dd533a}
+.site--nocturno .nocturno-hero__intro,.site--nocturno .gallery-note{color:#c8c2c7}
+.site--nocturno .nocturno-hero__type h1{font-size:clamp(76px,9vw,167px)}
+.site--nocturno .work-card__details small{color:#c6bec4}
+.site--nocturno .site-footer{color:#ddd3d3}
+/* Apoyar navegación táctil, sin depender del hover */
+.site--editorial .work-card__discover{opacity:1;transform:none}
+.site--manifesto .work-card__flash{transform:none}
+.work-card:focus-visible{outline:3px solid #d2583b;outline-offset:6px}
+.art-dialog__image{overflow:hidden}
+/* 04 · Estudio ANVINEZ, combinación de galería editorial y archivo oscuro */
+.site--atelier{--bg:#f0ebe1;--ink:#252c29;--accent:#b94f39;--faint:#666b64;--line:#c6c1b7}
+.site--atelier .main-header{border-bottom:1px solid #d0c9bd}
+.site--atelier .brand{font-size:clamp(35px,3vw,49px)}
+.site--atelier .nav-contact{border-bottom:1px solid currentColor;padding-bottom:4px}
+.atelier-hero{display:grid;grid-template-columns:52% 48%;min-height:750px;max-width:1780px;margin:0 auto}
+.atelier-hero__copy{padding:clamp(70px,9vw,130px) clamp(26px,6.6vw,112px) 50px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.atelier-kicker{display:flex;align-items:center;gap:12px;font:700 11px/1.5 'Space Grotesk',sans-serif;letter-spacing:.15em}
+.atelier-kicker__line{width:36px;height:2px;background:#a5503b}
+.atelier-hero h1{margin:32px -60px 30px 0;position:relative;z-index:2;font:400 clamp(76px,8.1vw,153px)/.93 'DM Serif Display',Georgia,serif;letter-spacing:-.07em}
+.atelier-hero h1 em{color:var(--accent);font-weight:400}
+.atelier-hero__copy>p{max-width:370px;color:#686a61;font-size:16px;line-height:1.85;margin:0 0 32px}
+.atelier-hero__button{align-self:flex-start;border:1px solid #27312e;display:flex;align-items:center;gap:35px;padding:17px 18px;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.08em;transition:background .22s,color .22s}
+.atelier-hero__button:hover{background:#27312e;color:#f4efe5}
+.atelier-hero__button span{font-size:19px}
+.atelier-hero__notes{margin-top:85px;display:flex;gap:17px;flex-wrap:wrap;font:700 10px 'Space Grotesk',sans-serif;color:#777a71;letter-spacing:.1em}
+.atelier-hero__visual{background:radial-gradient(ellipse at 38% 30%,#424843,#252d2a 78%);position:relative;min-height:750px;overflow:hidden;padding:32px clamp(35px,5vw,85px)}
+.atelier-hero__visual-top{display:flex;justify-content:space-between;font:600 10px 'Space Grotesk',sans-serif;letter-spacing:.14em;color:#e3d6c9}
+.atelier-hero__main-image{position:absolute;margin:0;left:8%;top:15%;width:61%;height:68%;padding:10px;background:#e7e4dc;box-shadow:25px 24px 0 #161e1c;transform:rotate(-2deg)}
+.atelier-hero__main-image img{width:100%;height:100%;object-fit:contain}
+.atelier-hero__main-image figcaption,.atelier-hero__small-image figcaption{position:absolute;bottom:-29px;color:#e8ded4;font:600 10px 'Space Grotesk',sans-serif;letter-spacing:.08em;white-space:nowrap}
+.atelier-hero__small-image{position:absolute;z-index:2;right:5%;top:52%;margin:0;width:33%;height:37%;background:#e9e3db;padding:8px;box-shadow:11px 15px 0 #161b1c;transform:rotate(5deg)}
+.atelier-hero__small-image img{width:100%;height:100%;object-fit:contain}
+.atelier-hero__small-image figcaption{color:#e9d8cb;right:0}
+.atelier-signet{position:absolute;left:6%;bottom:4%;font-size:70px;color:#c77d61}
+.atelier-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px clamp(20px,5vw,85px);border-block:1px solid #cec6bb;font:700 10px/1.5 'Space Grotesk',sans-serif;letter-spacing:.13em}
+.site--atelier .gallery-section{padding-top:110px;padding-bottom:140px}
+.site--atelier .section-topline h2 em{color:#b9543b}
+.site--atelier .art-grid{gap:62px 35px}
+.site--atelier .art-grid .work-card:nth-child(1){grid-column:span 7}
+.site--atelier .art-grid .work-card:nth-child(2){grid-column:span 5;margin-top:100px}
+.site--atelier .art-grid .work-card:nth-child(3){grid-column:span 4}
+.site--atelier .art-grid .work-card:nth-child(4){grid-column:span 4;margin-top:70px}
+.site--atelier .art-grid .work-card:nth-child(5){grid-column:span 4;margin-top:120px}
+.site--atelier .work-card__image{padding:18px;background:#e5e0d6;border:1px solid #d6cec1;height:clamp(280px,38vw,615px)}
+.site--atelier .work-card:nth-child(n+3) .work-card__image{height:clamp(260px,28vw,440px)}
+.site--atelier .work-card__details{border-top:1px solid #bcb7ad;margin-top:17px}
+.site--atelier .work-card__details strong{font-size:clamp(27px,2.4vw,39px)}
+.site--atelier .work-status{border:none;border-bottom:1px solid #bfb9ae;padding:6px 0}
+.atelier-statement{padding:85px clamp(24px,6vw,105px) 115px;background:#29312f;color:#edeae2}
+.atelier-statement__intro{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #626b64;font:600 11px 'Space Grotesk',sans-serif;letter-spacing:.12em}
+.atelier-statement__star{font:400 44px/1 'DM Sans',sans-serif;color:#ca866a}
+.atelier-statement__main{display:grid;grid-template-columns:1.12fr .88fr;gap:9%;align-items:center;padding-top:60px}
+.atelier-statement__text h2{margin:0 0 32px;font:400 clamp(68px,8vw,146px)/.94 'DM Serif Display',Georgia,serif;letter-spacing:-.06em}
+.atelier-statement__text h2 em{color:#d39b86;font-weight:400}
+.atelier-statement__text p{max-width:470px;color:#c5c6bb;font-size:17px;line-height:1.8;margin:0 0 38px}
+.atelier-statement__link{color:#f3e9dd;background:transparent;border:0;border-bottom:1px solid #d4ae95;padding:12px 0;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.08em}
+.atelier-statement__main figure{margin:0;padding:13px;border:1px solid #696e66;transform:rotate(3deg)}
+.atelier-statement__main figure img{height:550px;width:100%;object-fit:contain}
+.atelier-statement__main figcaption{font:600 10px 'Space Grotesk',sans-serif;letter-spacing:.13em;color:#c9b0a2;margin-top:12px}
+.atelier-end{padding:125px clamp(20px,6vw,105px);text-align:center;display:flex;flex-direction:column;align-items:center}
+.atelier-end>span{font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.14em}
+.atelier-end h2{font:400 clamp(65px,8vw,139px)/.95 'DM Serif Display',Georgia,serif;letter-spacing:-.06em;margin:28px 0 36px}
+.atelier-end h2 em{color:#b9543b}
+.atelier-end button{background:#26322d;color:white;border:1px solid #26322d;padding:18px 26px;font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.06em}
+.atelier-end button:hover{background:#b9543b;border-color:#b9543b}
+.site--atelier .site-footer{border-top:1px solid #d6cfc3}
+@media (max-width:1000px){
+ .atelier-hero{min-height:660px}.atelier-hero__visual{min-height:660px}
+ .atelier-hero h1{font-size:clamp(74px,8.8vw,115px)}
+ .atelier-hero__copy{padding-left:34px;padding-right:24px}
+ .atelier-hero__visual{padding:24px}
+ .atelier-statement__main{gap:6%}
+ .atelier-statement__main figure img{height:440px}
+}
+@media (max-width:760px){
+ .atelier-hero{grid-template-columns:1fr;min-height:auto}
+ .atelier-hero__copy{padding:52px 25px 42px}
+ .atelier-hero h1{font-size:clamp(70px,12vw,112px);margin:23px 0}
+ .atelier-hero__copy>p{max-width:610px}
+ .atelier-hero__notes{margin-top:32px}
+ .atelier-hero__visual{min-height:520px}
+ .atelier-hero__main-image{left:12%;top:12%;width:54%;height:70%}
+ .atelier-hero__small-image{right:9%;top:49%;width:30%;height:38%}
+ .atelier-signet{font-size:50px}
+ .site--atelier .gallery-section{padding:84px 20px}
+ .site--atelier .art-grid{gap:34px 22px}
+ .site--atelier .art-grid .work-card:nth-child(n){grid-column:span 6;margin-top:0}
+ .site--atelier .work-card__image,.site--atelier .work-card:nth-child(n+3) .work-card__image{height:340px;padding:10px}
+ .atelier-statement{padding:65px 24px 85px}
+ .atelier-statement__main{grid-template-columns:1fr;gap:55px}
+ .atelier-statement__main figure{width:min(450px,100%);margin:0 auto}
+ .atelier-end{padding:95px 20px}
+}
+@media (max-width:650px){
+ .demo-strip{padding:6px 15px;min-height:48px}
+ .demo-strip__back{font-size:11px}
+ .demo-strip nav{gap:5px}
+ .demo-strip nav a{min-width:37px;min-height:36px;font-size:11px;padding:5px}
+ .main-header{flex-wrap:nowrap;gap:11px;min-height:75px}
+ .main-nav{gap:11px;font-size:11px}
+ .main-nav a:nth-child(2){display:inline-flex}
+ .main-nav a,.main-nav button{min-height:43px}
+ .gallery-note{font-size:14px;line-height:1.6}
+ .filters{display:flex;flex-wrap:nowrap;gap:5px;max-width:100%;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+ .filters button{flex:0 0 auto;min-height:43px;font-size:12px;padding:10px 12px}
+ .site--manifesto .filters{width:auto;max-width:100%}
+ .site--manifesto .filters button{padding:11px 10px;font-size:11px}
+ .art-dialog,.contact-dialog{width:100vw;max-width:none;height:100dvh;max-height:100dvh;margin:0;inset:0;overflow-y:auto;overscroll-behavior:contain}
+ .art-dialog__inner{display:flex;flex-direction:column;min-height:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
+ .art-dialog__image{height:40dvh;min-height:230px;max-height:370px;padding:12px}
+ .art-dialog__image img{height:100%;max-height:100%;width:100%;object-fit:contain}
+ .art-dialog__info{padding:24px 22px 40px;display:block}
+ .art-dialog__info h2{font-size:clamp(38px,9vw,56px);margin-top:14px}
+ .art-dialog__info>p:not(.dialog-category){font-size:14px;line-height:1.6;margin:13px 0}
+ .detail-price{margin-top:8px;padding:13px 0}
+ .dialog-action{min-height:50px;padding:14px;font-size:12px}
+ .dialog-close{position:fixed;right:15px;top:15px;width:48px;height:48px;border-radius:100px;box-shadow:0 5px 15px #0005}
+ .contact-dialog__inner{min-height:100%;padding:68px 22px 34px;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}
+ .contact-dialog__inner h2{font-size:clamp(38px,9vw,51px)}
+ .inquiry-work{margin-bottom:20px}
+ #inquiry-form{gap:12px}
+ #inquiry-form label{font-size:13px;gap:6px}
+ #inquiry-form label input:not([type="checkbox"]),#inquiry-form textarea{padding:13px;min-height:48px;font-size:16px}
+ #inquiry-form textarea{min-height:95px}
+ .site--editorial .hero--editorial{padding-top:36px;gap:28px;padding-bottom:58px}
+ .site--editorial .hero--editorial h1{font-size:clamp(65px,12.7vw,100px);margin:23px 0 13px}
+ .site--editorial .hero__left>p{margin:12px 0 20px}
+ .site--editorial .hero__ordinal{display:none}
+ .site--editorial .hero__photo{height:min(98vw,470px)}
+ .site--editorial .hero__caption{margin-top:22px;font-size:9px}
+ .site--manifesto .hero--manifesto{min-height:690px;padding-top:23px}
+ .site--manifesto .manifesto-hero__title{margin-top:30px}
+ .site--manifesto .manifesto-hero__title h1{font-size:clamp(92px,21vw,135px)}
+ .site--manifesto .manifesto-hero__title>p{font-size:10px;margin-bottom:20px}
+ .site--manifesto .manifesto-hero__collage{top:245px;width:75%;right:7%}
+ .site--manifesto .stamp{right:2%;top:49%}
+ .site--manifesto .manifesto-block__copy h2{font-size:clamp(58px,11vw,90px)}
+ .site--manifesto .closing-cta h2{font-size:clamp(72px,15vw,120px)}
+ .site--nocturno .hero--nocturno{min-height:770px}
+ .site--nocturno .nocturno-hero__type{padding-top:62px}
+ .site--nocturno .nocturno-hero__type h1{font-size:clamp(54px,11.8vw,81px)}
+ .site--nocturno .nocturno-hero__work{top:385px}
+ .site--nocturno .nocturno-hero__work img{height:275px}
+ .site--nocturno .manifesto-block__content h2{font-size:clamp(50px,10.5vw,79px)}
+ .site--nocturno .closing-cta h2{font-size:clamp(55px,10vw,83px)}
+ .atelier-hero__copy{padding:45px 22px 35px}
+ .atelier-hero h1{font-size:clamp(65px,12vw,84px)}
+ .atelier-hero__visual{min-height:420px;padding:20px}
+ .atelier-hero__main-image{top:14%;left:10%;width:62%;height:65%}
+ .atelier-hero__small-image{right:6%;top:50%;width:31%;height:34%}
+ .atelier-hero__main-image figcaption,.atelier-hero__small-image figcaption{font-size:8px;bottom:-24px}
+ .atelier-strip{padding:17px 20px;gap:10px;font-size:9px}
+ .atelier-strip span:last-child{display:none}
+ .site--atelier .art-grid .work-card:nth-child(n){grid-column:span 12}
+ .site--atelier .work-card__image,.site--atelier .work-card:nth-child(n+3) .work-card__image{height:min(115vw,480px)}
+ .atelier-statement__text h2{font-size:clamp(60px,11vw,84px)}
+ .atelier-statement__main figure img{height:340px}
+ .atelier-end h2{font-size:clamp(57px,10vw,85px)}
+}
+@media (max-width:390px){
+ .site--editorial .brand,.site--nocturno .brand,.site--atelier .brand{font-size:27px}
+ .site--manifesto .brand{font-size:28px}
+ .main-nav{font-size:10px;gap:8px}
+ .site--manifesto .nav-contact{font-size:10px;padding:8px}
+ .atelier-hero__visual{min-height:350px}
+ .atelier-hero h1{font-size:61px}
+ .site--nocturno .nocturno-hero__type h1{font-size:51px}
+ .site--editorial .hero--editorial h1{font-size:clamp(62px,13vw,74px)}
+ .site--manifesto .manifesto-hero__title h1{font-size:clamp(80px,21vw,94px)}
+}
+
+/* El acceso a obras y contacto siempre permanece visible en el móvil. */
+@media (max-width:520px){
+ .site--manifesto .main-nav a{display:inline-flex}
+ .site--manifesto .brand{font-size:clamp(25px,7vw,32px)}
+ .site--manifesto .nav-contact{font-size:10px;padding:8px 10px}
+ .site--manifesto .main-nav{gap:7px}
+}

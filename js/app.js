@@ -1,155 +1,130 @@
-/* ANVINEZ · Prototipos de presentación · JavaScript puro.
-   No hay backend, pagos, cuentas ni envío de datos en esta maqueta. */
+/* ANVINEZ · Presentación visual, HTML / CSS / JS. No realiza envíos. */
 (() => {
   'use strict';
 
+  // Contenido de demostración: los títulos descriptivos, precios y estados
+  // deben ser confirmados por ANVINEZ antes de publicar la web.
   const artworks = [
     {
-      id: 'respect-kids',
-      title: 'Respect Kids',
-      category: 'Relatos',
-      edition: 'Pieza 01',
-      image: 'assets/respect-kids.jpg',
-      alt: 'Dos personajes infantiles enfrentados, realizados con trazos y pequeñas manchas multicolor sobre fondo claro.',
-      description: 'Una escena de tensión, infancia y gestos sin filtros. La superficie se construye a partir de cientos de marcas de color.',
-      price: '640 €',
-      sold: false
+      id: 'respect-kids', title: 'Respect Kids', image: 'assets/respect-kids.webp',
+      alt: 'Dos figuras infantiles con pequeños trazos multicolor sobre papel claro.',
+      description: 'Dos figuras enfrentadas, realizadas mediante múltiples líneas y pequeños toques de color.',
+      sold: false, kind: 'Pintura'
     },
     {
-      id: 'game-over',
-      title: 'Game Over',
-      category: 'Relatos',
-      edition: 'Pieza 02',
-      image: 'assets/game-over.jpg',
-      alt: 'Figura recostada que mira al espectador, pintada con pinceladas vibrantes y el texto Game Over.',
-      description: 'Una mirada frontal y un cuerpo que parece desbordar la escena. El juego termina, la imagen permanece.',
-      price: '520 €',
-      sold: false
+      id: 'game-over', title: 'Game Over', image: 'assets/game-over.webp',
+      alt: 'Figura recostada y expresiva con las palabras Game Over.',
+      description: 'Figura recostada de mirada frontal. La composición combina trazos expresivos y una paleta vibrante.',
+      sold: false, kind: 'Pintura'
     },
     {
-      id: 'estrella',
-      title: 'Estrella de Levante',
-      category: 'Objetos',
-      edition: 'Pieza 03',
-      image: 'assets/estrella-de-levante.jpg',
-      alt: 'Representación pictórica en tonos tierra de una botella antigua de Estrella de Levante sobre fondo salpicado.',
-      description: 'Una imagen cotidiana tratada como un pequeño icono. Memoria local y materia sobre papel.',
-      price: '380 €',
-      sold: true
+      id: 'estrella', title: 'Estrella de Levante', image: 'assets/estrella-de-levante.webp',
+      alt: 'Botella antigua de Estrella de Levante en tonalidades rojizas y ocres.',
+      description: 'Representación de una botella antigua sobre un fondo con manchas y transparencias de color.',
+      sold: true, kind: 'Pintura'
     },
     {
-      id: 'lengua',
-      title: 'Lengua',
-      category: 'Rostros',
-      edition: 'Pieza 04',
-      image: 'assets/retrato-azul.jpg',
-      alt: 'Retrato expresivo de una criatura sacando la lengua, con un fondo de pinceladas azules.',
-      description: 'La expresión se convierte en el centro del retrato. Una superficie densa, inquieta y luminosa.',
-      price: '780 €',
-      sold: false
+      id: 'retrato-azul', title: 'Retrato azul', image: 'assets/retrato-azul.webp',
+      alt: 'Retrato de figura sacando la lengua, con fondo azul y pinceladas multicolores.',
+      description: 'Retrato frontal de una figura con expresión traviesa. Un fondo azul contrasta con trazos de muchos colores.',
+      sold: false, kind: 'Pintura'
     },
     {
-      id: 'reposo',
-      title: 'Reposo',
-      category: 'Rostros',
-      edition: 'Pieza 05',
-      image: 'assets/reposo.jpg',
-      alt: 'Retrato expresivo de una figura con el rostro apoyado en el brazo sobre un fondo verde.',
-      description: 'Una figura se sostiene sobre el gesto mínimo. El color se acumula hasta hacer visible la emoción.',
-      price: '730 €',
-      sold: false
+      id: 'reposo', title: 'En reposo', image: 'assets/reposo.webp',
+      alt: 'Figura con el rostro apoyado sobre un brazo y fondo verde.',
+      description: 'Figura con el rostro apoyado en el brazo, construida a partir de capas de pinceladas y tonos verdes.',
+      sold: false, kind: 'Pintura'
     }
   ];
-
-  const gallery = document.getElementById('art-grid');
   const theme = document.body.dataset.theme || 'editorial';
-  const introTitle = document.querySelector('[data-artwork-count]');
-  if (introTitle) introTitle.textContent = String(artworks.length).padStart(2, '0');
+  const gallery = document.getElementById('art-grid');
+  const workDialog = document.getElementById('work-dialog');
+  const contactDialog = document.getElementById('contact-dialog');
+  let returnFocus = null;
 
-  function renderCard(work, index) {
-    const sold = work.sold ? '<span class="work-status is-sold">Ejemplo · Vendida</span>' : '<span class="work-status">Disponible</span>';
-    const image = `<img src="${work.image}" alt="${work.alt}" loading="lazy" decoding="async">`;
+  function cardMarkup(work, i) {
+    const badge = `<span class="work-status ${work.sold ? 'is-sold' : ''}">${work.sold ? 'Vendida' : 'Disponible'}</span>`;
+    const photo = `<img src="${work.image}" alt="${work.alt}" loading="lazy" decoding="async">`;
+    const opening = `<button type="button" class="work-card reveal ${work.sold ? 'work-card--sold' : ''}" data-work="${work.id}" data-sold="${work.sold}" aria-label="Ver ficha de ${work.title}">`;
     if (theme === 'manifesto') {
-      return `<button type="button" class="work-card reveal" data-work="${work.id}" data-category="${work.category}">
-        <span class="work-card__number">AN/${String(index + 1).padStart(2, '0')}</span>
-        <span class="work-card__image">${image}<span class="work-card__flash">VER FICHA ↗</span></span>
-        <span class="work-card__details"><span><strong>${work.title}</strong><small>${work.category} / ${work.edition}</small></span><span class="work-card__arrow">↗</span></span>
-      </button>`;
+      return `${opening}<span class="work-card__number">AN/${String(i+1).padStart(2,'0')}</span>
+        <span class="work-card__image">${photo}<span class="work-card__flash">VER OBRA ↗</span></span>
+        <span class="work-card__details"><span><strong>${work.title}</strong><small>${work.kind} · ${work.sold ? 'Vendida' : 'Disponible'}</small></span><span class="work-card__arrow">↗</span></span></button>`;
     }
     if (theme === 'nocturno') {
-      return `<button type="button" class="work-card reveal" data-work="${work.id}" data-category="${work.category}">
-        <span class="work-card__image">${image}</span>
-        <span class="work-card__details"><span><small>${work.edition} / ${work.category}</small><strong>${work.title}</strong></span><span class="work-card__arrow">↗</span></span>
-      </button>`;
+      return `${opening}<span class="work-card__image">${photo}</span>
+        <span class="work-card__details"><span><small>OBRA ${String(i+1).padStart(2,'0')} / ${work.sold ? 'VENDIDA' : 'DISPONIBLE'}</small><strong>${work.title}</strong></span><span class="work-card__arrow">↗</span></span></button>`;
     }
-    return `<button type="button" class="work-card reveal" data-work="${work.id}" data-category="${work.category}">
-      <span class="work-card__image">${image}<span class="work-card__discover">EXPLORAR OBRA ↗</span></span>
-      <span class="work-card__details"><span><small>${work.edition} — ${work.category}</small><strong>${work.title}</strong></span>${sold}</span>
-    </button>`;
+    if (theme === 'atelier') {
+      return `${opening}<span class="work-card__image">${photo}</span>
+        <span class="work-card__details"><span><small>ANV — ${String(i+1).padStart(2,'0')}</small><strong>${work.title}</strong></span>${badge}</span></button>`;
+    }
+    return `${opening}<span class="work-card__image">${photo}<span class="work-card__discover">VER OBRA ↗</span></span>
+      <span class="work-card__details"><span><small>OBRA ${String(i+1).padStart(2,'0')} / ${work.kind}</small><strong>${work.title}</strong></span>${badge}</span></button>`;
   }
 
-  function attachRevealObserver() {
-    const items = document.querySelectorAll('.reveal:not(.is-visible)');
-    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      items.forEach(el => el.classList.add('is-visible'));
+  function observeCards() {
+    const cards = document.querySelectorAll('.reveal:not(.is-visible)');
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      cards.forEach(card => card.classList.add('is-visible'));
       return;
     }
-    const observer = new IntersectionObserver((entries) => {
+    const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-visible');
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.06, rootMargin: '20px 0px 30px 0px' });
-    items.forEach(el => observer.observe(el));
+    }, { threshold: .04, rootMargin: '60px 0px 60px 0px' });
+    cards.forEach(card => observer.observe(card));
   }
 
   if (gallery) {
-    gallery.innerHTML = artworks.map(renderCard).join('');
-    attachRevealObserver();
+    gallery.innerHTML = artworks.map(cardMarkup).join('');
+    observeCards();
   }
+  document.querySelectorAll('[data-artwork-count]').forEach(el => {
+    el.textContent = String(artworks.length).padStart(2, '0');
+  });
 
   document.querySelectorAll('[data-filter]').forEach(button => {
     button.addEventListener('click', () => {
-      const filter = button.dataset.filter;
       document.querySelectorAll('[data-filter]').forEach(btn => {
         const active = btn === button;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', String(active));
       });
       document.querySelectorAll('.work-card').forEach(card => {
-        const show = filter === 'Todas' || card.dataset.category === filter;
-        card.hidden = !show;
-        if (show) card.classList.add('is-visible');
+        const sold = card.dataset.sold === 'true';
+        card.hidden = (button.dataset.filter === 'Disponibles' && sold) || (button.dataset.filter === 'Vendidas' && !sold);
+        if (!card.hidden) card.classList.add('is-visible');
       });
     });
   });
 
-  const workDialog = document.getElementById('work-dialog');
-  const contactDialog = document.getElementById('contact-dialog');
-  let previouslyFocused = null;
-
+  const modalOpen = () => (workDialog && workDialog.open) || (contactDialog && contactDialog.open);
   function show(dialog) {
-    if (!dialog) return;
-    previouslyFocused = document.activeElement;
+    if (!dialog || dialog.open) return;
+    if (!modalOpen()) returnFocus = document.activeElement;
     dialog.showModal();
     document.body.classList.add('dialog-open');
   }
-  function close(dialog) {
-    if (dialog && dialog.open) dialog.close();
-  }
+  function close(dialog) { if (dialog && dialog.open) dialog.close(); }
 
   function showInquiry(work) {
     const form = document.getElementById('inquiry-form');
     if (!form) return;
     form.reset();
     form.querySelector('[name="work_id"]').value = work ? work.id : '';
-    const workLabel = document.getElementById('inquiry-work');
-    if (workLabel) workLabel.textContent = work ? `Consulta por: «${work.title}»` : 'Consulta general sobre la obra';
+    document.getElementById('inquiry-work').textContent = work ? `Consulta por «${work.title}»` : 'Consulta general';
     const status = document.getElementById('form-status');
-    if (status) { status.textContent = ''; status.hidden = true; }
+    status.hidden = true;
+    status.textContent = '';
+    const restoreTarget = returnFocus;
+    if (workDialog && workDialog.open) close(workDialog);
     show(contactDialog);
+    if (work) returnFocus = restoreTarget;
   }
 
   function openArtwork(id) {
@@ -159,30 +134,33 @@
     image.src = work.image;
     image.alt = work.alt;
     workDialog.querySelector('[data-detail-title]').textContent = work.title;
-    workDialog.querySelector('[data-detail-category]').textContent = `${work.edition} / ${work.category}`;
+    workDialog.querySelector('[data-detail-category]').textContent = `ANVINEZ / ${work.kind}`;
     workDialog.querySelector('[data-detail-description]').textContent = work.description;
-    workDialog.querySelector('[data-detail-price]').textContent = work.sold ? 'Vendida · estado de ejemplo' : `${work.price} · precio de ejemplo`;
+    workDialog.querySelector('[data-detail-price]').textContent = work.sold ? 'Vendida' : 'Precio a consultar · Disponible';
     const interest = workDialog.querySelector('[data-detail-interest]');
-    interest.textContent = work.sold ? 'Consultar por obras similares ↗' : 'Me interesa esta obra ↗';
-    interest.onclick = () => { close(workDialog); showInquiry(work); };
+    interest.textContent = work.sold ? 'CONSULTAR OBRAS SIMILARES ↗' : 'ME INTERESA ESTA OBRA ↗';
+    interest.onclick = () => showInquiry(work);
     show(workDialog);
   }
 
   document.addEventListener('click', event => {
-    const workCard = event.target.closest('[data-work]');
-    if (workCard) openArtwork(workCard.dataset.work);
-    const contactButton = event.target.closest('[data-contact]');
-    if (contactButton) showInquiry(null);
+    const card = event.target.closest('[data-work]');
+    if (card) openArtwork(card.dataset.work);
+    if (event.target.closest('[data-contact]')) showInquiry(null);
     const closeButton = event.target.closest('[data-close-dialog]');
     if (closeButton) close(closeButton.closest('dialog'));
   });
 
   [workDialog, contactDialog].forEach(dialog => {
     if (!dialog) return;
-    dialog.addEventListener('click', event => { if (event.target === dialog) close(dialog); });
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog) close(dialog);
+    });
     dialog.addEventListener('close', () => {
-      document.body.classList.remove('dialog-open');
-      if (previouslyFocused && document.contains(previouslyFocused)) previouslyFocused.focus();
+      if (!modalOpen()) {
+        document.body.classList.remove('dialog-open');
+        if (returnFocus && document.contains(returnFocus)) returnFocus.focus();
+      }
     });
   });
 
@@ -191,13 +169,12 @@
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
+      // Nunca se envían, guardan ni registran los datos de este formulario.
+      form.reset();
       const status = document.getElementById('form-status');
       status.hidden = false;
-      status.textContent = '✓ Vista previa: el formulario funciona visualmente, pero todavía NO envía ni guarda mensajes.';
-      form.reset();
+      status.textContent = 'Vista previa: así se mostraría la confirmación. No se ha enviado ningún mensaje.';
     });
   }
-
-  const year = document.querySelector('[data-year]');
-  if (year) year.textContent = String(new Date().getFullYear());
+  document.querySelectorAll('[data-year]').forEach(el => el.textContent = String(new Date().getFullYear()));
 })();

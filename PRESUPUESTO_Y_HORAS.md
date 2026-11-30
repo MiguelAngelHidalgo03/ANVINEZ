@@ -76,4 +76,4 @@ Incluye comprobación periódica del formulario y del sitio, resolución de pequ
 
 ## 7. Resumen de venta en una reunión
 
-> He preparado tres bocetos distintos para que elijas cómo quieres que se perciba ANVINEZ: una galería editorial elegante, una identidad visual más rebelde y una experiencia oscura e inmersiva. No hace falta decidirlo todo hoy: elegimos la dirección, mezclamos los detalles que más te gusten y, sobre esa base, preparo una propuesta con funciones, plazos y precio cerrado. En la web definitiva podrás administrar las obras sin saber programación y recibir consultas por cada pieza.
+> He preparado cuatro propuestas para que elijas cómo quieres que se perciba ANVINEZ: una galería editorial elegante, una identidad visual más expresiva, una experiencia oscura y una cuarta que mezcla el lenguaje editorial con el artístico. No hace falta decidirlo todo hoy: elegimos la dirección, mezclamos los detalles que más te gusten y, sobre esa base, preparo una propuesta con funciones, plazos y precio cerrado. En la web definitiva podrás administrar las obras sin saber programación y recibir consultas por cada pieza.

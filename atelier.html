@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0ebe1">
+  <title>ANVINEZ — Estudio · Propuesta 04</title>
+  <meta name="description" content="Galería de obras de ANVINEZ, selección de arte contemporáneo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css"><script src="js/app.js" defer></script>
+</head>
+<body class="site site--atelier" data-theme="atelier">
+  <div class="demo-strip"><a class="demo-strip__back" href="index.html">← ESTILOS</a><nav aria-label="Cambiar diseño"><a href="editorial.html">01</a><a href="manifesto.html">02</a><a href="nocturno.html">03</a><a href="atelier.html" aria-current="page">04</a></nav></div>
+  <header class="main-header" id="inicio"><a class="brand" href="#inicio" aria-label="ANVINEZ, inicio">ANVINEZ<span class="brand__dot">.</span></a><span class="header-legend">GALERÍA / ESTUDIO VISUAL</span><nav class="main-nav" aria-label="Navegación"><a href="#obra">OBRAS</a><button type="button" data-contact>CONTACTO ↗</button></nav></header>
+  <main>
+    <section class="atelier-hero" aria-labelledby="hero-title">
+      <div class="atelier-hero__copy"><span class="atelier-kicker"><span class="atelier-kicker__line"></span> ANVINEZ / GALERÍA DIGITAL</span><h1 id="hero-title">Una forma<br>de <em>mirar.</em></h1><p>Una selección de pintura contemporánea. Figuras, gestos y superficies donde cada detalle tiene algo que contar.</p><a class="atelier-hero__button" href="#obra">EXPLORAR LA OBRA <span aria-hidden="true">↗</span></a><div class="atelier-hero__notes"><span>01 — PINTURA</span><span>02 — COLOR</span><span>03 — GESTO</span></div></div>
+      <div class="atelier-hero__visual"><div class="atelier-hero__visual-top"><span>ARCHIVO VISUAL</span><span>ANV / 001</span></div><figure class="atelier-hero__main-image"><img src="assets/retrato-azul.webp" alt="Retrato expresivo con fondo azul y trazos coloridos" fetchpriority="high"><figcaption>01 / RETRATO AZUL</figcaption></figure><figure class="atelier-hero__small-image"><img src="assets/estrella-de-levante.webp" alt="Representación pictórica de una botella antigua de Estrella de Levante"><figcaption>02 / ESTRELLA DE LEVANTE</figcaption></figure><span class="atelier-signet" aria-hidden="true">✳</span></div>
+    </section>
+    <div class="atelier-strip"><span>ANVINEZ</span><span>FIGURA · COLOR · MATERIA</span><span>DESLIZA PARA EXPLORAR ↓</span></div>
+    <section class="gallery-section" id="obra" aria-labelledby="atelier-gallery-title"><div class="section-topline"><div><p class="section-kicker">01 / CATÁLOGO</p><h2 id="atelier-gallery-title">Obra <em>seleccionada.</em></h2></div><div class="gallery-note"><span><b data-artwork-count>05</b> PIEZAS / ANVINEZ</span><p>Una galería para mirar despacio. Selecciona una pintura para descubrirla.</p></div></div><div class="filters" aria-label="Filtrar obras"><button type="button" data-filter="Todas" aria-pressed="true" class="is-active">Todas las obras</button><button type="button" data-filter="Disponibles" aria-pressed="false">Disponibles</button><button type="button" data-filter="Vendidas" aria-pressed="false">Vendidas</button></div><div id="art-grid" class="art-grid" aria-live="polite"></div></section>
+    <section class="atelier-statement" id="concepto"><div class="atelier-statement__intro"><span>ANVINEZ / SOBRE LA OBRA</span><span class="atelier-statement__star" aria-hidden="true">✳</span></div><div class="atelier-statement__main"><div class="atelier-statement__text"><h2>La obra<br><em>en el centro.</em></h2><p>Una colección de imágenes que combina la fuerza del retrato y la atención al detalle. Del color vibrante a las escenas cotidianas.</p><button class="atelier-statement__link" type="button" data-contact>HABLEMOS SOBRE UNA OBRA ↗</button></div><figure><img src="assets/game-over.webp" alt="Game Over, pintura de una figura recostada" loading="lazy"><figcaption>ANVINEZ — GAME OVER</figcaption></figure></div></section>
+    <section class="atelier-end"><span>ANVINEZ / CONTACTO</span><h2>¿Hay alguna obra<br>que quieras <em>conocer?</em></h2><button type="button" data-contact>CONSULTAR UNA OBRA ↗</button></section>
+  </main>
+  <footer class="site-footer"><span>ANVINEZ © <span data-year>2026</span></span><span>GALERÍA DIGITAL</span><a href="#inicio">VOLVER ARRIBA ↑</a></footer>
+  <dialog class="art-dialog" id="work-dialog" aria-labelledby="detail-title">
+    <div class="art-dialog__inner">
+      <button class="dialog-close" type="button" data-close-dialog aria-label="Cerrar ficha de obra">×</button>
+      <div class="art-dialog__image"><img data-detail-image src="assets/respect-kids.webp" alt=""></div>
+      <div class="art-dialog__info"><span class="dialog-eyebrow">ANVINEZ / DETALLE DE OBRA</span><h2 id="detail-title" data-detail-title></h2><p class="dialog-category" data-detail-category></p><p data-detail-description></p><div class="detail-price"><small>PRECIO Y DISPONIBILIDAD</small><strong data-detail-price></strong></div><button class="dialog-action" type="button" data-detail-interest>CONSULTAR ESTA OBRA ↗</button></div>
+    </div>
+  </dialog>
+  <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
+    <div class="contact-dialog__inner"><button class="dialog-close" type="button" data-close-dialog aria-label="Cerrar formulario">×</button><span class="dialog-eyebrow">ANVINEZ / CONTACTO</span><h2 id="contact-title">Hablemos <em>de arte.</em></h2><p id="inquiry-work" class="inquiry-work">Consulta general sobre la obra</p>
+      <form id="inquiry-form"><input type="hidden" name="work_id"><div class="form-row"><label>Nombre <input name="nombre" type="text" autocomplete="given-name" placeholder="Tu nombre" required maxlength="80"></label><label>Apellidos <input name="apellidos" type="text" autocomplete="family-name" placeholder="Tus apellidos" required maxlength="120"></label></div><div class="form-row"><label>Correo electrónico <input name="email" type="email" autocomplete="email" placeholder="nombre@ejemplo.com" required maxlength="254"></label><label>Teléfono <input name="telefono" type="tel" autocomplete="tel" placeholder="Opcional" maxlength="35"></label></div><label>Mensaje <textarea name="mensaje" placeholder="Me gustaría conocer más detalles de esta obra…" rows="4" required maxlength="2000"></textarea></label><p class="form-hint">Formulario de muestra · No se enviarán mensajes.</p><button class="dialog-action" type="submit">VER CONFIRMACIÓN ↗</button><p class="form-status" id="form-status" role="status" hidden></p></form>
+    </div>
+  </dialog>
+</body>
+</html>

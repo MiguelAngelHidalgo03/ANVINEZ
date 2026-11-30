@@ -1,64 +1,52 @@
-# ANVINEZ — 3 propuestas visuales (maquetas navegables)
+# ANVINEZ · Cuatro estilos para la galería
 
-**Objetivo:** elegir una dirección artística para la futura web de ANVINEZ antes de desarrollar la plataforma.
+## Cómo abrirlos
 
-## Abrir las maquetas
-
-1. Descomprime `ANVINEZ_Propuestas.zip` manteniendo la estructura de carpetas.
+1. Descomprime `ANVINEZ_4_Estilos.zip` en una carpeta.
 2. Abre `index.html` con Chrome, Edge o Firefox.
-3. Elige uno de los tres estilos. Desde la barra superior puedes cambiar entre ellos.
-4. Desplázate hasta la galería. Prueba los filtros, pulsa una obra y abre el formulario.
+3. Selecciona cualquiera de los **cuatro estilos**. Dentro de cada página, usa «← ESTILOS» o los números 01–04 de la barra superior para cambiar de propuesta.
+4. Baja a «Obras», prueba los filtros y pulsa una imagen para consultar su ficha. El formulario es solo una simulación.
 
-Puedes abrir las páginas sin servidor. Si las quieres editar en VS Code, también funcionan con **Live Server**. Las fotografías están incluidas en `assets/`. Para cargar las tipografías de Google Fonts se necesita Internet; sin conexión aparecen tipografías de reserva.
+Puedes abrir los HTML directamente o utilizar Live Server desde Visual Studio Code. Todo el código es **HTML5, CSS3 y JavaScript puro**, sin librerías de interfaz, sin instalación ni compilación.
 
-## Las tres alternativas
+## Las cuatro opciones
 
-- **01 · Galería editorial** (`editorial.html`). Fondo cálido, tipografía editorial, retícula asimétrica y obras muy protagonistas. El concepto más clásico y fácil de mantener, sin caer en una plantilla genérica.
-- **02 · Manifiesto visual** (`manifesto.html`). Alto contraste, tipografía grande, composiciones atrevidas, color amarillo y rojo. Más impacto y personalidad; recomendable si se quiere una identidad provocadora.
-- **03 · Archivo nocturno** (`nocturno.html`). Tonos oscuros, luz teatral y una experiencia más íntima. Refuerza misterio, anonimato y valor de la obra como pieza única.
+- **01 · Galería editorial** (`editorial.html`): fondo crema, grandes títulos, imágenes y composición asimétrica.
+- **02 · Manifiesto visual** (`manifesto.html`): tipografía grande, composiciones atrevidas, más expresivo y con menor presencia del amarillo.
+- **03 · Archivo nocturno** (`nocturno.html`): oscura, inmersiva, con luz teatral y protagonismo de las obras.
+- **04 · Estudio ANVINEZ** (`atelier.html`): nueva combinación de la elegancia editorial con un panel oscuro y detalles cromáticos inspirados en la pintura. Esta opción es el punto de partida recomendado.
 
-## Qué está implementado en la demostración
+`index.html` es **únicamente el selector visual**. No tiene notas comerciales, advertencias largas ni presentación del proyecto.
 
-- Tres páginas completamente navegables, hechas en **HTML5, CSS3 y JavaScript puro**.
-- Cinco fotografías aportadas para este proyecto, optimizadas e incluidas localmente.
-- Secciones de presentación, galería, filtros (rostros, relatos y objetos), concepto y contacto.
-- Fichas ampliadas de obra con imagen, descripción, precio de ejemplo y consulta asociada.
-- Formulario demostrativo con nombre, apellidos, email, teléfono y mensaje, y validación HTML.
-- Diseño adaptable a móvil y ordenador, navegación con teclado, soporte de movimiento reducido.
-- Selector de diseño para comparar estilos de manera inmediata.
+## Contenido de esta demostración
 
-## Qué NO está implementado
+- Cinco fotografías aportadas, optimizadas en formato WebP e incluidas localmente.
+- Galería, filtros por «Todas», «Disponibles» y «Vendidas», ficha ampliada de la obra, botón de consulta y formulario simulado con la obra seleccionada.
+- Versión responsive: galería de una columna en móviles pequeños, navegación de «Obras»/«Contacto» visible, fichas y formulario a pantalla completa con campos que evitan el zoom automático en iPhone.
+- Animaciones discretas y alternativa accesible para usuarios que prefieren reducir el movimiento.
 
-- **El formulario NO envía ni guarda mensajes**, aunque muestre confirmación tras pulsar «Simular envío».
-- **No existe todavía panel privado**. No hay usuarios, contraseñas ni conexión a Supabase.
-- No existe tienda online ni posibilidad de pago, reserva o envío.
-- Los **títulos, agrupaciones, descripciones, precios y estados** son datos *ficticios* o provisionales a validar con ANVINEZ. En particular, el cartel «Ejemplo · Vendida» únicamente sirve para enseñar la opción de disponibilidad.
-- No hay dominio, alojamiento ni servicio de email configurados.
+**IMPORTANTE, SOLO PARA QUIEN DESARROLLA LA WEB:** Los títulos «Retrato azul» y «En reposo» son identificadores descriptivos, no títulos oficiales. Las descripciones también son orientativas. El estado de **«Estrella de Levante» como vendida es inventado exclusivamente para mostrar el filtro**, no está confirmado. Los datos definitivos, las fechas, la técnica y las medidas hay que pedirlos al artista. En las fichas no se publican precios ficticios; aparecen como «Precio a consultar».
 
-## Organización de los archivos
+**El formulario no envía, guarda ni registra información.** Si se pulsa el botón, se muestra un aviso honesto de que no se ha enviado nada. No hay bases de datos, cuentas, autenticación, pagos ni backend. Los campos sirven solo para enseñar la experiencia visual. Los datos no deben introducirse como si fuese una consulta real.
 
+Antes de la entrega comercial faltaría elegir diseño y textos aprobados por ANVINEZ, conectar Supabase con Auth/RLS, almacenar las obras de forma protegida, integrar el formulario real con medidas antispam, cumplir RGPD y configurar dominio, hosting y mantenimiento.
+
+## Estructura
+
+```text
+ANVINEZ_Redisenio/
+├── index.html           Selector de cuatro estilos
+├── editorial.html       01
+├── manifesto.html       02
+├── nocturno.html        03
+├── atelier.html         04 (nuevo)
+├── css/
+│   ├── chooser.css     Selector
+│   └── styles.css      Las cuatro webs y adaptación móvil
+├── js/
+│   └── app.js          Obras y comportamiento
+├── assets/              Cinco pinturas en WebP
+└── PRESUPUESTO_Y_HORAS.md
 ```
-index.html             selector de propuestas
-editorial.html         propuesta 01
-manifesto.html         propuesta 02
-nocturno.html          propuesta 03
-css/chooser.css        estilos del selector
-css/styles.css         estilos comunes y de las tres propuestas
-js/chooser.js          animación ligera del selector
-js/app.js              datos de ejemplo, filtros, fichas y formulario simulado
-assets/                cinco fotografías de las obras
-vistas_previas/        capturas para enseñar rápidamente
-PRESUPUESTO_Y_HORAS.md estimación y fases del encargo real
-```
 
-## Pasos recomendados si se acepta el presupuesto
-
-1. Elegir un diseño principal y decidir qué elementos de los otros dos le gustaría mezclar.
-2. Confirmar nombre artístico, textos, categorías, precios, técnicas, medidas y fotografías autorizadas.
-3. Definir cuántas obras habrá en el lanzamiento y si requieren varias fotos.
-4. Aprobar alcance de la ficha, formulario, email y panel de administración.
-5. Implementar la base de datos en Supabase, el acceso privado con Auth y las reglas RLS.
-6. Integrar un formulario seguro contra spam, su servicio de notificaciones y el cumplimiento de privacidad.
-7. Conectar dominio, publicar en Cloudflare Pages, probar en móviles reales y entregar las credenciales.
-
-**Importante:** no se deben incluir contraseñas ni claves `service_role` de Supabase en JavaScript. El panel de administración debe estar protegido con autenticación y RLS. El usuario cliente debe ser titular del dominio y los servicios siempre que sea posible.
+La única conexión externa del diseño son las fuentes de Google Fonts; si no hay Internet, el navegador usará fuentes alternativas.
