@@ -236,7 +236,7 @@ body[data-page=inicio] main.wrap{padding-top:clamp(22px,3vw,44px)}
   .newsletter-fields .action{padding-inline:12px}
   .home-end{padding-block:20px}
 }
-@media (prefers-reduced-motion:no-preference){main.wrap{animation:av-page-enter .32s ease-out both}@keyframes av-page-enter{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}}
+/* Entrada de páginas centralizada en Fase 27. */
 
 
 /* FASE 5 · Navegación limpia y pies de obra ajustados a la imagen. */
@@ -723,8 +723,6 @@ html{scroll-padding-top:calc(var(--header-small) + var(--heritage-height) + 22px
 
 /* Fase 21 — ritmo editorial, contacto y catálogo adaptable. */
 @media(prefers-reduced-motion:no-preference){
- #contenido{animation:page-arrival .24s ease-out both}
- @keyframes page-arrival{from{opacity:.82;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
  .action,.filter-reset,.text-link{transition:background-color .18s ease,color .18s ease,border-color .18s ease}
 }
 .contact-page{gap:clamp(24px,5vw,68px);align-items:start}
@@ -890,4 +888,52 @@ body:is([data-page="inicio"],[data-page="fragmentos"],[data-page="tecnica"],[dat
  body:is([data-page="inicio"],[data-page="fragmentos"],[data-page="tecnica"],[data-page="obra"],[data-page="contacto"]),.heritage-bar,.header-dock,#pie{background-image:none}
  .heritage-bar{border-block:1px solid CanvasText}
  .heritage-nav.wrap::before,.heritage-nav.wrap::after{background:CanvasText}
+}
+
+
+/* Fase 29 — sin capturas del documento ni de la cabecera fija.
+   Solo el contenido nuevo se funde; la navegación sigue siendo nativa. */
+@view-transition { navigation: none; }
+html{scrollbar-gutter:stable}
+#cabecera .seal-svg{aspect-ratio:880 / 1175;flex-shrink:0}
+#cabecera,.header-dock{view-transition-name:none;animation:none;overflow-anchor:none}
+#cabecera.is-compact .header-dock{background-image:url('../assets/pigmento-cabecera.webp')}
+/* Evitar saltos de tipografía y espaciado al cruzar el umbral compacto. */
+#cabecera.is-compact .brandbar{gap:clamp(16px,calc(4vw * (1 - var(--header-progress)) + 16px * var(--header-progress)),60px)}
+#cabecera .brandbar{gap:clamp(16px,calc(4vw * (1 - var(--header-progress)) + 16px * var(--header-progress)),60px)}
+#cabecera.is-compact .brand-lockup{padding-left:clamp(16px,calc(4vw - 2vw * var(--header-progress)),60px);gap:calc(12px - 7px * var(--header-progress))}
+#cabecera.is-compact .brand-name{font-size:calc(4.9rem - 2.8rem * var(--header-progress))}
+#cabecera.is-compact .tagline{font-size:calc(1.38rem - .46rem * var(--header-progress))}
+@media(min-width:601px) and (max-width:950px){
+ #cabecera .brandbar,#cabecera.is-compact .brandbar{gap:16px}
+ #cabecera.is-compact .brand-name{font-size:calc(clamp(2.65rem,6vw,3.8rem) - 1.2rem * var(--header-progress))}
+ #cabecera.is-compact .tagline{font-size:calc(.96rem - .1rem * var(--header-progress))}
+}
+@media(max-width:600px){
+ #cabecera .brandbar,#cabecera.is-compact .brandbar{gap:calc(8px - 6px * var(--header-progress))}
+ #cabecera .brand-lockup,#cabecera.is-compact .brand-lockup{padding:0;gap:3px}
+ #cabecera .brand-name,#cabecera.is-compact .brand-name{font-size:calc(clamp(1.75rem,8vw,2.4rem) * (1 - var(--header-progress)) + 1.25rem * var(--header-progress))}
+ #cabecera .tagline,#cabecera.is-compact .tagline{font-size:.77rem}
+ :root{--header-small:94px}
+}
+@media(max-height:500px) and (max-width:850px) and (orientation:landscape){
+ #cabecera .brandbar,#cabecera.is-compact .brandbar{gap:18px}
+ #cabecera .brand-lockup,#cabecera.is-compact .brand-lockup{padding:0}
+ #cabecera .brand-name,#cabecera.is-compact .brand-name{font-size:2rem}
+ #cabecera .tagline,#cabecera.is-compact .tagline{font-size:.8rem}
+ :root{--header-small:74px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #contenido.page-ready{animation:anvinez-content-enter 240ms ease-out}
+ @keyframes anvinez-content-enter{from{opacity:.82}to{opacity:1}}
+}
+
+/* Fase 30 — geometría estable incluso entre páginas cortas y largas. */
+html{overflow-y:scroll;scrollbar-gutter:stable;scroll-behavior:auto}
+#cabecera .header-dock{border-bottom:1px solid transparent;box-sizing:border-box}
+#cabecera.is-compact .header-dock{border-bottom-color:#e3d7c9}
+#cabecera .brandbar,#cabecera .brand-lockup,#cabecera .brand-name,#cabecera .tagline,#cabecera .seal-svg{transition:none}
+@media(max-width:600px){
+ #cabecera .tagline,#cabecera.is-compact .tagline{display:flex;opacity:clamp(0,calc(1 - var(--header-progress) * 1.22),1)}
+ #cabecera .brand-lockup{gap:calc(3px - 2px * var(--header-progress))}
 }

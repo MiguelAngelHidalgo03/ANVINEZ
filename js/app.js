@@ -44,7 +44,12 @@
   document.body.append(nav);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function paintSeal(element){if(reduced.matches)return;element.classList.remove('is-inking');void element.offsetWidth;element.classList.add('is-inking');}
-  if(page==='inicio'){paintSeal(menuBtn);window.addEventListener('pageshow',e=>{if(e.persisted)paintSeal(menuBtn);});}
+  // Pintar solo al entrar directamente o desde fuera de la galería.
+  // En navegación interna y al restaurar historial, el sello permanece completo.
+  const internalArrival=(()=>{try{return !!document.referrer && new URL(document.referrer).origin===location.origin;}catch{return false;}})();
+  const navigationType=performance.getEntriesByType('navigation')[0]?.type;
+  if(page==='inicio'&&!internalArrival&&navigationType!=='back_forward'){paintSeal(menuBtn);}
+  window.addEventListener('pageshow',e=>{if(e.persisted)menuBtn.classList.remove('is-inking');});
   let lastMenuButton=menuBtn, closeTimer, closing=false;
   function setExpanded(open){for(const button of [menuBtn,menuTrigger])button.setAttribute('aria-expanded',String(open));header.classList.toggle('menu-open',open);}
   function openMenu(trigger){if(nav.open)return;closeGallery();i18n.closeSelector?.();lastMenuButton=trigger;closing=false;nav.classList.remove('is-closing');setExpanded(true);nav.showModal();nav.querySelector('.drawer-scroll').scrollTop=0;}
@@ -58,17 +63,18 @@
   const galleryGroup=header.querySelector('.heritage-gallery'),galleryToggle=header.querySelector('[data-gallery-toggle]'),galleryDropdown=header.querySelector('#gallery-dropdown');
   function resizeGallery(){if(galleryDropdown.hidden)return;const bounds=galleryGroup.getBoundingClientRect();galleryDropdown.style.setProperty('--gallery-space',Math.max(40,window.innerHeight-bounds.bottom-12)+'px');}
   function closeGallery(restore=false){galleryDropdown.hidden=true;galleryToggle.setAttribute('aria-expanded','false');if(restore)galleryToggle.focus({preventScroll:true});}
-  function openGallery(focusFirst=false){i18n.closeSelector?.();galleryDropdown.hidden=false;galleryToggle.setAttribute('aria-expanded','true');resizeGallery();if(focusFirst)galleryDropdown.querySelector('a')?.focus();}
+  function openGallery(focusFirst=false){i18n.closeSelector?.();galleryDropdown.hidden=false;galleryToggle.setAttribute('aria-expanded','true');resizeGallery();if(focusFirst)galleryDropdown.querySelector('a')?.focus({preventScroll:true});}
   galleryToggle.addEventListener('click',()=>{if(galleryDropdown.hidden)openGallery();else closeGallery();});
   galleryToggle.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();openGallery(true);}});
   document.addEventListener('click',e=>{if(!e.target.closest('.heritage-gallery'))closeGallery();});
   document.addEventListener('focusin',e=>{if(!e.target.closest('.heritage-gallery'))closeGallery();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!galleryDropdown.hidden){e.preventDefault();closeGallery(true);}});
-  galleryDropdown.addEventListener('click',e=>{if(e.target.closest('a'))closeGallery();});
+  // Keep the focused link visible until native navigation replaces the document.
+  galleryDropdown.addEventListener('click',e=>{if(e.target.closest('a'))e.stopPropagation();});
 
   // La cabecera completa se reduce; el espacio inicial permanece estable.
   function updateHeader(){const full=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-space"))||260;const small=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-small'))||86;const progress=Math.min(1,Math.max(0,window.scrollY/Math.max(1,full-small)));header.style.setProperty('--header-progress',progress.toFixed(3));header.classList.toggle('is-compact',progress>.82);resizeGallery();}
-  let frame=0;function scheduleHeader(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;updateHeader();});}updateHeader();window.addEventListener('scroll',scheduleHeader,{passive:true});window.addEventListener('resize',scheduleHeader,{passive:true});
+  let frame=0;function scheduleHeader(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;updateHeader();});}updateHeader();window.addEventListener('scroll',scheduleHeader,{passive:true});window.addEventListener('resize',scheduleHeader,{passive:true});window.addEventListener('pageshow',scheduleHeader);
   // Redes verificadas por configuración. No enlazar perfiles inventados.
   const icon=(name)=>{const inner={
     instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01" stroke-width="2.8" stroke-linecap="round"/>',
@@ -154,7 +160,9 @@
     const t=tech(params.get('id'));if(!t){main.innerHTML=head(tr("Apartado no encontrado"),'Galería')+`<a class="text-link" href="index.html">${tr("Volver al inicio")}</a>`;return;}
     document.title=`${t.nombre} — ANVINEZ`;
     const list=ordered(obras.filter(w=>w.tecnicaId===t.id));const groups=ordered(colecciones.filter(c=>c.tecnicaId===t.id&&list.some(w=>w.coleccionId===c.id)));const loose=list.filter(w=>!groups.some(c=>c.id===w.coleccionId));
-    main.innerHTML=head(t.nombre,'')+(list.length?galleryFilters(list):'')+(groups.length?`<nav class="collection-index" aria-label="${tr("Índice de colecciones")}"><span class="eyebrow">${tr("Colecciones")}</span>${groups.map(c=>`<a href="#coleccion-${esc(c.id)}">${esc(c.nombre)}</a>`).join('')}</nav>`:'')+groups.map(c=>`<section class="collection" id="coleccion-${esc(c.id)}">${collectionHeading(c,list)}<div class="art-grid layout-${['clasica','editorial','exposicion','compacta'].includes(c.layout)?c.layout:'clasica'}">${list.filter(w=>w.coleccionId===c.id).map(w=>card(w)).join('')}</div></section>`).join('')+(loose.length?`<section class="loose">${groups.length?`<h2>${tr("Obras sueltas")}</h2>`:''}<div class="art-grid">${loose.map(w=>card(w)).join('')}</div></section>`:'')+(!list.length?`<p class="empty-section">${tr("Sin obras en esta selección.")}</p>`:'');
+    // Prioriza la primera obra en el orden de representación real, no todas.
+    const firstVisible=(groups.length?list.find(w=>w.coleccionId===groups[0].id):loose[0])?.id;
+    main.innerHTML=head(t.nombre,'')+(list.length?galleryFilters(list):'')+(groups.length?`<nav class="collection-index" aria-label="${tr("Índice de colecciones")}"><span class="eyebrow">${tr("Colecciones")}</span>${groups.map(c=>`<a href="#coleccion-${esc(c.id)}">${esc(c.nombre)}</a>`).join('')}</nav>`:'')+groups.map(c=>`<section class="collection" id="coleccion-${esc(c.id)}">${collectionHeading(c,list)}<div class="art-grid layout-${['clasica','editorial','exposicion','compacta'].includes(c.layout)?c.layout:'clasica'}">${list.filter(w=>w.coleccionId===c.id).map(w=>card(w,{eager:w.id===firstVisible})).join('')}</div></section>`).join('')+(loose.length?`<section class="loose">${groups.length?`<h2>${tr("Obras sueltas")}</h2>`:''}<div class="art-grid">${loose.map(w=>card(w,{eager:w.id===firstVisible})).join('')}</div></section>`:'')+(!list.length?`<p class="empty-section">${tr("Sin obras en esta selección.")}</p>`:'');
   }
   const photoInfo = d => typeof d==='string'?{src:d}:d||{};
   // Fase 6: una sola ficha para el modal y el enlace permanente.
@@ -209,9 +217,11 @@
   }
   function artwork(){const w=obras.find(x=>x.id===params.get('id'));if(!w){main.innerHTML=head(tr("Obra no encontrada"),'Galería')+`<a class="text-link" href="index.html">${tr("Volver a la galería")}</a>`;return;}document.title=`${w.titulo} — ANVINEZ`;main.innerHTML=`<a class="detail-return text-link" href="${techHref(w.tecnicaId)}"><span aria-hidden="true">←</span> ${tr("Volver a la galería")}</a>`+detail(w,false);}
   if(page==='inicio')home();else if(page==='tecnica'){technique();bindFilters();}else if(page==='obra')artwork();else if(page==='fragmentos')main.innerHTML=`<section class="artist-fragments"><h1>${tr("Fragmentos del artista")}</h1><p class="artist-motto">${tr("más allá de lo visible")}</p><div class="artist-divider" aria-hidden="true"></div><div class="artist-editorial"><div class="artist-prose">${String(ajustes.fragmentos??[tr("Una pintura puede decir mucho sin necesidad de palabras. El color, la materia y el trazo son otras formas de mirar lo que nos rodea."),tr("ANVINEZ es un espacio dedicado a la pintura, en el que conviven diferentes técnicas y maneras de representar lo visible. Cada obra invita a detenerse, acercarse y descubrir aquello que una primera mirada puede pasar por alto.")].join('\n\n')).split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}<a class="text-link" href="index.html">${tr("Explorar la galería")} <span aria-hidden="true">↗</span></a></div></div></section>`;else if(page==='contacto'){main.innerHTML=head(tr("Contacto"),'ANVINEZ')+`<section class="contact-page"><aside class="contact-intro"><p class="contact-kicker">ANVINEZ</p><h2>${tr("El arte empieza con una conversación.")}</h2><p>${tr("Si te interesa adquirir una obra o conocer su disponibilidad, puedes escribirnos desde aquí.")}</p>${contactLinks()}</aside>${inquiryMarkup(null,false)}</section>${newsletterMarkup()}`;bindInquiry(main);bindNewsletter(main);}
+  updateHeader();
+  main.classList.add('page-ready');
   // Ajusta la anchura del pie de obra a la fotografía, incluso si se añade una imagen nueva.
   for(const image of main.querySelectorAll('.work-plate .work-image img')){
-    const syncRatio=()=>{if(image.naturalWidth&&image.naturalHeight)image.closest('.work').style.setProperty('--art-ratio',image.naturalWidth/image.naturalHeight);};
+    const syncRatio=()=>{if(!image.naturalWidth||!image.naturalHeight)return;const work=image.closest('.work');const declared=Number(work.style.getPropertyValue('--art-ratio'));const measured=image.naturalWidth/image.naturalHeight;if(!declared||Math.abs(measured-declared)/declared>.02)work.style.setProperty('--art-ratio',measured);};
     if(image.complete)syncRatio();else image.addEventListener('load',syncRatio,{once:true});
   }
   if(!reduced.matches && 'IntersectionObserver' in window && !window.AnvinezPreview){
