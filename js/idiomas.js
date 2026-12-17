@@ -557,9 +557,8 @@ const dictionary = {
   }
 };
 const languages={es:'Español',en:'English',de:'Deutsch',fr:'Français'};
-const key='anvinez.idioma.v1';
 const valid=l=>Object.prototype.hasOwnProperty.call(languages,l);
-let lang='es';try{const q=new URLSearchParams(location.search).get('lang');if(valid(q))lang=q;else {const saved=localStorage.getItem(key);if(valid(saved))lang=saved;}if(valid(q))localStorage.setItem(key,q);}catch{}
+let lang='es';try{const q=new URLSearchParams(location.search).get('lang');if(valid(q)){lang=q;window.AnvinezConsent?.setLanguage(q);}else {const saved=window.AnvinezConsent?.language();if(valid(saved))lang=saved;}}catch{}
 const tr=s=>dictionary[s]?.[lang]??s;
 const builtIn=(item,type,field)=>{
  if(type==='tecnicas' && field==='nombre' && ({oleo:'Óleo',acuarela:'Acuarela',mixta:'Técnica Mixta',boligrafo:'Bolígrafo'})[item.id]===item.nombre)return tr(item.nombre);

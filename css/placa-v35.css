@@ -1,0 +1,95 @@
+/* Fase 35 — latón champán cepillado. Fototextura original sin texto.
+   La cartela crece con los datos: textos y anclajes son HTML/CSS. */
+.detail-info .museum-plaque{
+  --brass-ink:var(--marron);
+  position:relative;
+  isolation:isolate;
+  display:block;
+  min-width:0;
+  margin:21px 0 29px;
+  padding:25px 26px 26px;
+  border:1px solid #977042;
+  border-top-color:#e7cf9f;
+  border-left-color:#e3c18c;
+  border-right-color:#98703e;
+  border-bottom-color:#79562d;
+  border-radius:3px;
+  background-color:var(--champan);
+  background-image:linear-gradient(110deg,#E3D7B97f,#E3D7B982 52%,#E3D7B98b),url('../assets/cartela-laton-cepillado.webp');
+  background-size:cover;
+  background-position:center;
+  box-shadow:
+    inset 0 1px 1px #fff5d5a6,
+    inset 1px 0 1px #ffe2af65,
+    inset 0 -1px 1px #79552e65,
+    0 2px 0 #846036,
+    1px 3px 1px #654a2e33,
+    3px 7px 12px #432a1a28,
+    6px 12px 20px #432a1a0d;
+  color:var(--brass-ink);
+  text-align:left;
+}
+/* Cabezas redondeadas de latón: no son controles ni tornillos decorativos enormes. */
+.detail-info .museum-plaque::before,.detail-info .museum-plaque::after{
+  content:"";
+  display:block;
+  position:absolute;
+  top:9px;
+  width:10px;height:10px;
+  border-radius:50%;
+  border:1px solid #98703e;
+  background:radial-gradient(circle at 30% 23%,#fff5d7 0%,#eac88d 22%,#bb9054 55%,#8c6339 82%,#79552e 100%);
+  box-shadow:1px 2px 3px #432a1a70,inset 0 0 1px #fff5d7;
+  pointer-events:none;
+}
+.detail-info .museum-plaque::before{left:9px}
+.detail-info .museum-plaque::after{right:9px}
+.detail-info .museum-plaque-heading{
+  margin:0 0 17px;
+  padding:0;
+  border:0;
+  font:600 clamp(.78rem,1.15vw,.91rem)/1.4 var(--serif);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--brass-ink);
+  text-shadow:0 1px 0 #fff0cda0;
+  text-align:left;
+}
+.detail-info .museum-plaque dl{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));
+  align-items:start;
+  gap:15px 20px;
+  margin:0;
+  padding:0;
+}
+.detail-info .museum-plaque dl>div{min-width:0;margin:0;padding:0;border:0;display:block}
+.detail-info .museum-plaque dt{
+  margin:0 0 2px;
+  padding:0;
+  font:500 .84rem/1.45 var(--serif);
+  color:var(--brass-ink);
+  text-shadow:0 1px 0 #fff0cd99;
+  overflow-wrap:anywhere;
+}
+.detail-info .museum-plaque dd{
+  margin:0;
+  padding:0;
+  font:500 1.14rem/1.4 var(--serif);
+  color:var(--carbon);
+  text-shadow:0 1px 0 #fff0cd99;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+}
+@media(max-width:600px){
+  .detail-info .museum-plaque{padding:24px 21px 22px;margin:17px 0 25px}
+  .detail-info .museum-plaque dl{gap:12px 16px}
+}
+@media(max-width:350px){
+  .detail-info .museum-plaque dl{grid-template-columns:1fr}
+}
+@media(forced-colors:active){
+  .detail-info .museum-plaque{background:Canvas;border:1px solid CanvasText;box-shadow:none}
+  .detail-info .museum-plaque::before,.detail-info .museum-plaque::after{display:none}
+  .detail-info .museum-plaque-heading,.detail-info .museum-plaque dt,.detail-info .museum-plaque dd{color:CanvasText;text-shadow:none}
+}

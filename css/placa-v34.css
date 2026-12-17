@@ -1,0 +1,70 @@
+/* Fase 34 — cartela museística en bronce envejecido mate.
+   Clase nueva: no hereda ninguna moldura, cinta ni paspartú de .technical.
+   Colores derivados de la paleta ANVINEZ, sin texturas raster ni texto ficticio. */
+.detail-info .museum-plaque{
+  --placa-mate:#5b4d40;
+  --placa-canto:#4c3e32;
+  position:relative;
+  display:block;
+  min-width:0;
+  margin:20px 0 25px;
+  padding:21px 24px 23px;
+  border:0;
+  border-radius:1px;
+  background-color:var(--placa-mate);
+  background-image:linear-gradient(118deg,#FEF9F60a 0%,transparent 42%,#33281b16 100%);
+  box-shadow:0 2px 0 var(--placa-canto),1px 5px 8px #33281b25,inset 0 1px 0 #E3D7B92b;
+  color:var(--papel);
+  text-align:left;
+}
+.detail-info .museum-plaque-heading{
+  margin:0 0 16px;
+  padding:0;
+  border:0;
+  font:700 .72rem/1.4 var(--sans);
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--champan);
+  text-align:left;
+}
+.detail-info .museum-plaque dl{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));
+  align-items:start;
+  gap:15px 20px;
+  margin:0;
+  padding:0;
+}
+.detail-info .museum-plaque dl>div{
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+  display:block;
+}
+.detail-info .museum-plaque dt{
+  margin:0 0 4px;
+  padding:0;
+  font:400 .78rem/1.35 var(--sans);
+  color:var(--champan);
+  overflow-wrap:anywhere;
+}
+.detail-info .museum-plaque dd{
+  margin:0;
+  padding:0;
+  font:500 1.04rem/1.45 var(--sans);
+  color:var(--papel);
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+}
+@media(max-width:600px){
+  .detail-info .museum-plaque{padding:19px 20px 21px;margin:17px 0 23px}
+  .detail-info .museum-plaque dl{gap:13px 15px}
+}
+@media(max-width:350px){
+  .detail-info .museum-plaque dl{grid-template-columns:1fr}
+}
+@media(forced-colors:active){
+  .detail-info .museum-plaque{background:Canvas;border:1px solid CanvasText;box-shadow:none}
+  .detail-info .museum-plaque-heading,.detail-info .museum-plaque dt,.detail-info .museum-plaque dd{color:CanvasText}
+}

@@ -937,3 +937,118 @@ html{overflow-y:scroll;scrollbar-gutter:stable;scroll-behavior:auto}
  #cabecera .tagline,#cabecera.is-compact .tagline{display:flex;opacity:clamp(0,calc(1 - var(--header-progress) * 1.22),1)}
  #cabecera .brand-lockup{gap:calc(3px - 2px * var(--header-progress))}
 }
+
+/* Fase 31 — presencia de marca, cartela de sala y privacidad.
+   Los tamaños finales de la cabecera compacta se conservan. */
+@media(min-width:951px){
+ :root{--header-space:325px}
+ #cabecera .seal-svg{height:calc(248px - 184px * var(--header-progress))}
+ #cabecera .brand-name,#cabecera.is-compact .brand-name{font-size:calc(5.65rem - 3.55rem * var(--header-progress))}
+}
+@media(min-width:601px) and (max-width:950px) and (min-height:501px){
+ :root{--header-space:310px}
+ #cabecera .seal-svg{height:calc(220px - 158px * var(--header-progress))}
+ #cabecera .brand-name,#cabecera.is-compact .brand-name{font-size:calc(clamp(2.85rem,6.3vw,4.1rem) * (1 - var(--header-progress)) + calc(clamp(2.65rem,6vw,3.8rem) - 1.2rem) * var(--header-progress))}
+}
+@media(max-width:600px) and (min-height:501px){
+ :root{--header-space:280px}
+ #cabecera .seal-svg{height:calc(180px - 129px * var(--header-progress))}
+ #cabecera .brand-name,#cabecera.is-compact .brand-name{font-size:calc(clamp(1.9rem,8.5vw,2.65rem) * (1 - var(--header-progress)) + 1.25rem * var(--header-progress))}
+}
+@media(prefers-reduced-motion:no-preference){
+ .is-inking .paint-base,.is-inking .paint-finish-base,.is-inking .paint-finish-sign{animation-delay:1s}
+ .is-inking .paint-sign-a{animation-delay:2.27s}
+ .is-inking .paint-sign-b{animation-delay:3.22s}
+ .is-inking .paint-sign-c{animation-delay:3.72s}
+}
+.detail-info .technical{
+ background:#fffefa;border:1px solid #bca384;border-radius:0;
+ box-shadow:inset 0 0 0 4px #f4ede2,inset 0 0 0 5px #d5c1a6,2px 5px 12px #432a1a0d;
+ padding:clamp(20px,2.5vw,30px);margin:18px 0 25px
+}
+.detail-info .technical::before,.detail-info .technical::after{content:none;display:none}
+.detail-info .technical-label{font-size:1.26rem;margin-bottom:12px;border-bottom-color:#d8cab8;padding-bottom:12px}
+.detail-info .technical dl>div{border-bottom-color:#e5ded4}
+.detail-info .technical dt{color:#785a36}
+.footer-top.footer-editorial{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px)}
+@media(max-width:760px){
+ .footer-top.footer-editorial{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+ .footer-editorial .footer-brand{grid-column:1/-1}
+ .footer-editorial .footer-contact,.footer-editorial .footer-social{grid-column:auto}
+ .footer-editorial .footer-group{min-width:0}
+ .footer-editorial .footer-group h2{margin-bottom:8px;font-size:1.05rem}
+ .footer-editorial .public-contact-links{gap:0}
+ .footer-editorial .public-contact-links>a,.footer-editorial .public-contact-links>.channel-pending{
+   display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:8px;min-height:45px;padding:7px 0;border-bottom:1px solid #d6c3ad35;line-height:1.3;overflow-wrap:anywhere
+ }
+ .footer-editorial .footer-cta{font-size:.84rem;white-space:normal}
+ .contact-intro .public-contact-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .contact-intro .public-contact-links>a,.contact-intro .public-contact-links>.channel-pending{
+   display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:8px;
+   border:1px solid #d6c3ad;background:#fef9f6b8;min-height:58px;padding:9px 10px;line-height:1.3;font-size:.84rem;overflow-wrap:anywhere
+ }
+}
+.cookie-banner[hidden]{display:none}
+.cookie-banner{position:fixed;z-index:90;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 34px;align-items:center;padding:20px max(24px,calc((100vw - 1300px)/2));background:#fffaf4;color:var(--marron);border-top:2px solid #b69a70;box-shadow:0 -8px 36px #432a1a1c}
+.cookie-banner h2{font:500 1.4rem/1.2 var(--serif);margin:0 0 7px}
+.cookie-banner p{font-size:.9rem;line-height:1.45;margin:0 0 5px;max-width:75ch}
+.cookie-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cookie-actions button{background:#fffaf4;color:#432a1a;border:1px solid #976936;padding:10px 15px;min-height:44px;font:600 .85rem/1.25 var(--sans);cursor:pointer}
+.cookie-actions button:hover,.cookie-actions button:focus-visible{background:#e8d9c4}
+.cookie-text{font:inherit;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;border:0;background:none;color:inherit;padding:5px 0;cursor:pointer}
+.cookie-category{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #d6c3ad;padding:13px 0}
+.cookie-category p{margin:3px 0 0;font-size:.9rem;line-height:1.5}
+.cookie-category input{width:21px;height:21px;accent-color:#79552e;flex:none}
+.privacy-content .cookie-actions{margin:12px 0 24px}
+.privacy-content h3{margin:18px 0 6px;font:500 1.1rem var(--serif)}
+@media(max-width:760px){
+ .cookie-banner{grid-template-columns:1fr;gap:12px;padding:15px 16px calc(15px + env(safe-area-inset-bottom));max-height:70dvh;overflow:auto}
+ .cookie-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cookie-banner .cookie-actions button:last-child{grid-column:1/-1}
+ .cookie-banner h2{font-size:1.22rem}
+}
+/* Mantener espacio para idioma y menú incluso en portátiles pequeños. */
+@media(min-width:951px) and (max-width:1180px){
+ #cabecera .seal-svg{height:calc(220px - 156px * var(--header-progress))}
+ #cabecera .brand-name,#cabecera.is-compact .brand-name{font-size:calc(5.15rem - 3.05rem * var(--header-progress))}
+ #cabecera .brandbar,#cabecera.is-compact .brandbar{gap:clamp(16px,calc(2.7vw * (1 - var(--header-progress)) + 16px * var(--header-progress)),36px)}
+ #cabecera .brand-lockup,#cabecera.is-compact .brand-lockup{padding-left:clamp(16px,calc(2.7vw - 1vw * var(--header-progress)),36px)}
+}
+@media(min-width:601px) and (max-width:740px) and (min-height:501px){
+ #cabecera .seal-svg{height:calc(198px - 136px * var(--header-progress))}
+ #cabecera .brand-name,#cabecera.is-compact .brand-name{font-size:calc(clamp(2.7rem,6vw,3.8rem) * (1 - var(--header-progress)) + calc(clamp(2.65rem,6vw,3.8rem) - 1.2rem) * var(--header-progress))}
+}
+@media(max-width:760px){.footer-editorial .public-contact-links{width:100%}.footer-editorial .footer-cta{margin-top:9px}}
+
+/* Fase 32 — cabecera de exposición: aproximadamente 40% de altura,
+   con mínimos de presencia y sin alterar el tamaño compacto. */
+@media(min-width:951px){
+ :root{--header-space:max(370px,calc(40svh - var(--heritage-height)))}
+ #cabecera .brand-name,#cabecera.is-compact .brand-name{font-size:calc(6.15rem * (1 - var(--header-progress)) + 2.1rem * var(--header-progress))}
+ #cabecera .seal-svg{height:calc(min(310px,calc(var(--header-space) - 65px)) * (1 - var(--header-progress)) + 64px * var(--header-progress))}
+}
+@media(min-width:951px) and (max-width:1180px){
+ #cabecera .seal-svg{height:calc(252px - 188px * var(--header-progress))}
+ #cabecera .brand-name,#cabecera.is-compact .brand-name{font-size:calc(5.5rem - 3.4rem * var(--header-progress))}
+}
+@media(min-width:601px) and (max-width:950px) and (min-height:501px){
+ :root{--header-space:max(350px,calc(40svh - var(--heritage-height)))}
+ #cabecera .seal-svg{height:calc(238px - 176px * var(--header-progress))}
+}
+@media(min-width:601px) and (max-width:740px) and (min-height:501px){
+ #cabecera .seal-svg{height:calc(210px - 148px * var(--header-progress))}
+}
+@media(max-width:600px) and (min-height:501px){
+ :root{--header-space:max(305px,calc(40svh - var(--heritage-height)))}
+ #cabecera .seal-svg{height:calc(205px - 154px * var(--header-progress))}
+ #cabecera .brand-name,#cabecera.is-compact .brand-name{font-size:calc(clamp(2rem,9vw,2.9rem) * (1 - var(--header-progress)) + 1.25rem * var(--header-progress))}
+}
+@media(prefers-reduced-motion:no-preference){
+ .awaiting-ink .paint-base,.awaiting-ink .paint-sign{stroke-dashoffset:1}
+ .awaiting-ink .paint-finish-base,.awaiting-ink .paint-finish-sign{opacity:0}
+ .is-inking .paint-base,.is-inking .paint-finish-base,.is-inking .paint-finish-sign{animation-delay:0s}
+ .is-inking .paint-sign-a{animation-delay:1.27s}
+ .is-inking .paint-sign-b{animation-delay:2.22s}
+ .is-inking .paint-sign-c{animation-delay:2.72s}
+}
+

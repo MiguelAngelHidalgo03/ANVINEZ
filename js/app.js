@@ -48,8 +48,15 @@
   // En navegación interna y al restaurar historial, el sello permanece completo.
   const internalArrival=(()=>{try{return !!document.referrer && new URL(document.referrer).origin===location.origin;}catch{return false;}})();
   const navigationType=performance.getEntriesByType('navigation')[0]?.type;
-  if(page==='inicio'&&!internalArrival&&navigationType!=='back_forward'){paintSeal(menuBtn);}
-  window.addEventListener('pageshow',e=>{if(e.persisted)menuBtn.classList.remove('is-inking');});
+  let sealTimer=0;
+  if(page==='inicio'&&!internalArrival&&navigationType!=='back_forward'&&!reduced.matches){
+    // Reservar geometría desde el primer render sin mostrar el sello terminado.
+    menuBtn.classList.add('awaiting-ink');
+    function startAfterLoad(){sealTimer=setTimeout(()=>{menuBtn.classList.remove('awaiting-ink');paintSeal(menuBtn);},500);}
+    if(document.readyState==='complete')startAfterLoad();else window.addEventListener('load',startAfterLoad,{once:true});
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted){clearTimeout(sealTimer);menuBtn.classList.remove('awaiting-ink','is-inking');}});
+  reduced.addEventListener?.('change',e=>{if(e.matches){clearTimeout(sealTimer);menuBtn.classList.remove('awaiting-ink','is-inking');}});
   let lastMenuButton=menuBtn, closeTimer, closing=false;
   function setExpanded(open){for(const button of [menuBtn,menuTrigger])button.setAttribute('aria-expanded',String(open));header.classList.toggle('menu-open',open);}
   function openMenu(trigger){if(nav.open)return;closeGallery();i18n.closeSelector?.();lastMenuButton=trigger;closing=false;nav.classList.remove('is-closing');setExpanded(true);nav.showModal();nav.querySelector('.drawer-scroll').scrollTop=0;}
@@ -73,7 +80,7 @@
   galleryDropdown.addEventListener('click',e=>{if(e.target.closest('a'))e.stopPropagation();});
 
   // La cabecera completa se reduce; el espacio inicial permanece estable.
-  function updateHeader(){const full=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-space"))||260;const small=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-small'))||86;const progress=Math.min(1,Math.max(0,window.scrollY/Math.max(1,full-small)));header.style.setProperty('--header-progress',progress.toFixed(3));header.classList.toggle('is-compact',progress>.82);resizeGallery();}
+  function updateHeader(){const css=getComputedStyle(document.documentElement);const band=parseFloat(css.getPropertyValue("--heritage-height"))||54;const full=Math.max(1,header.getBoundingClientRect().height-band);const small=parseFloat(css.getPropertyValue("--header-small"))||86;const progress=Math.min(1,Math.max(0,window.scrollY/Math.max(1,full-small)));header.style.setProperty('--header-progress',progress.toFixed(3));header.classList.toggle('is-compact',progress>.82);resizeGallery();}
   let frame=0;function scheduleHeader(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;updateHeader();});}updateHeader();window.addEventListener('scroll',scheduleHeader,{passive:true});window.addEventListener('resize',scheduleHeader,{passive:true});window.addEventListener('pageshow',scheduleHeader);
   // Redes verificadas por configuración. No enlazar perfiles inventados.
   const icon=(name)=>{const inner={
@@ -95,32 +102,14 @@
   const publicEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?email:'';
   const publicPhone=/^\+?[0-9 ()-]{6,25}$/.test(phone)?phone:'';
   function publicURL(path){try{const u=new URL(path,ajustes.urlPublica||location.href);return /^https?:$/.test(u.protocol)&&!['localhost','127.0.0.1','[::1]'].includes(u.hostname)&&!u.username&&!u.password?u.href:'';}catch{return '';}}
-  const galleryURL=publicURL('index.html');
-  const galleryShare=()=>`<div class="social-links gallery-share">${[['facebook','Facebook','Compartir galería en Facebook',`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(galleryURL)}`],['whatsapp','WhatsApp','Compartir galería por WhatsApp',`https://wa.me/?text=${encodeURIComponent(galleryURL)}`]].map(([kind,name,label,href])=>galleryURL?`<a href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${tr(label)}">${icon(kind)}<span>${name}</span></a>`:`<button type="button" disabled aria-label="${tr(label)}">${icon(kind)}<span>${name}</span></button>`).join('')}</div>`;
   const footer=document.querySelector('#pie');
   footer.innerHTML=`<div class="footer-inner wrap"><div class="footer-top footer-editorial">
     <a class="footer-brand" href="index.html"><img src="assets/logo.svg" alt="" width="58" height="78" loading="lazy"><div class="footer-lockup"><strong>ANVINEZ</strong><span class="footer-tagline">${tr("más allá de lo visible")}</span></div></a>
-    <div class="footer-group footer-contact"><h2>${tr("Contacto")}</h2><a class="footer-cta" href="contacto.html">${tr("Ponte en contacto")} <span aria-hidden="true">→</span></a>${contactLinks('direct')}</div>
+    <div class="footer-group footer-contact"><h2>${tr("Contacto")}</h2>${contactLinks('direct')}<a class="footer-cta" href="contacto.html">${tr("Ponte en contacto")} <span aria-hidden="true">→</span></a></div>
     <div class="footer-group footer-social"><h2>${tr("Redes sociales")}</h2>${contactLinks('social')}</div>
-    <div class="footer-group footer-social footer-sharing"><h2>${tr("Compartir galería")}</h2>${galleryShare()}<button type="button" class="footer-copy" data-share-gallery-copy ${galleryURL?'':'disabled'}>${icon('share')} <span>${tr("Copiar enlace")}</span></button><p class="footer-share-status" role="status"></p></div>
-    </div><div class="footer-bottom"><span>© ${new Date().getFullYear()} ANVINEZ · ${tr("Todos los derechos reservados.")}</span><div class="footer-legal"><button type="button" data-privacy="privacy" aria-haspopup="dialog" aria-controls="privacy-dialog">${tr("Privacidad")}</button><button type="button" data-privacy="cookies" aria-haspopup="dialog" aria-controls="privacy-dialog">${tr("Cookies y almacenamiento")}</button></div></div></div>`;
-  footer.querySelector('[data-share-gallery-copy]').addEventListener('click',async()=>{
-    const status=footer.querySelector('.footer-share-status');status.replaceChildren();
-    if(!galleryURL)return;
-    const link=galleryURL;
-    try{await navigator.clipboard.writeText(link);status.textContent=tr("Enlace copiado.");}catch{const input=document.createElement('input');input.type='text';input.readOnly=true;input.value=link;input.setAttribute('aria-label',tr("Copiar enlace"));status.append(input);input.select();}
-  });
-  const privacy=document.createElement('dialog');privacy.id='privacy-dialog';privacy.className='privacy-dialog';privacy.setAttribute('aria-labelledby','privacy-title');document.body.append(privacy);
-  let privacyTrigger;
-  function openPrivacy(kind,trigger){
-    privacyTrigger=trigger;
-    const cookies=kind==='cookies';
-    privacy.innerHTML=`<section class="privacy-content">${closeButton()}<h2 id="privacy-title">${tr(cookies?"Cookies y almacenamiento":"Privacidad")}</h2>${cookies?`<p>${tr("Esta demostración no incorpora cookies de análisis ni publicidad.")}</p><dl class="storage-list"><div><dt>${tr("Idioma")}</dt><dd>${tr("La elección de idioma se guarda en el almacenamiento local de tu navegador.")}</dd></div><div><dt>${tr("Catálogo de demostración")}</dt><dd>${tr("En el mismo navegador, el administrador de prueba conserva sus cambios localmente.")}</dd></div><div><dt>Google Fonts</dt><dd>${tr("Las tipografías se solicitan desde Google Fonts; este servicio externo puede recibir datos técnicos de conexión.")}</dd></div></dl><button class="action privacy-reset" type="button" data-clear-language>${tr("Borrar idioma guardado")}</button><p class="privacy-status" role="status"></p>`:`<p>${tr("Esta web es una demostración de la galería ANVINEZ.")}</p><p>${tr("La web no almacena los datos de los formularios. Si se configura el correo del artista, la consulta se prepara en tu aplicación de correo para que puedas revisarla y enviarla.")}</p><p>${tr("Los enlaces de correo, teléfono y redes sociales abren servicios externos que gestionan sus propios datos.")}</p><p>${tr("Antes del lanzamiento se incorporará la información definitiva de privacidad y del titular de la web.")}</p>`}</section>`;
-    privacy.showModal();
-  }
-  footer.addEventListener('click',e=>{const btn=e.target.closest('[data-privacy]');if(btn)openPrivacy(btn.dataset.privacy,btn);});
-  privacy.addEventListener('click',e=>{const btn=e.target.closest('[data-clear-language]');if(!btn)return;const status=privacy.querySelector('.privacy-status');try{localStorage.removeItem('anvinez.idioma.v1');status.textContent=tr("Idioma guardado eliminado. El idioma de esta página no cambia.");}catch{status.textContent=tr("No se pudo acceder al almacenamiento local.");}});
-  privacy.addEventListener('close',()=>privacyTrigger?.focus({preventScroll:true}));
+
+    </div><div class="footer-bottom"><span>© ${new Date().getFullYear()} ANVINEZ · ${tr("Todos los derechos reservados.")}</span><div class="footer-legal"><button type="button" data-privacy="privacy" aria-haspopup="dialog" aria-controls="privacy-dialog">${tr("Privacidad")}</button><button type="button" data-privacy="cookies" aria-haspopup="dialog" aria-controls="privacy-dialog">${tr("Cookies")}</button></div></div></div>`;
+  if(!window.AnvinezPreview)window.AnvinezConsent?.mount();
   function card(w,{preview=false,eager=false}={}) {
     const ratio=Number(w.proporcion)>0?Number(w.proporcion):1;
     return `<a class="work" href="${preview?techHref(w.tecnicaId):workHref(w.id)}" ${preview?'':`data-open-work="${esc(w.id)}"`} aria-label="${esc(preview?tr('Explorar')+' '+tech(w.tecnicaId).nombre+' — '+w.titulo:tr('Ver obra:')+' '+w.titulo)}" style="--art-ratio:${ratio}"><div class="work-plate"><div class="work-image">${pic(w,eager,preview)}</div><div class="work-caption"><strong>${esc(w.titulo)}</strong><span class="work-arrow" aria-hidden="true">→</span></div>${w.dimensiones||w.anio||w.estado?`<p class="work-meta">${esc([w.dimensiones,w.anio,w.estado?tr(w.estado):null].filter(Boolean).join(' · '))}</p>`:''}</div></a>`;
@@ -199,7 +188,7 @@
         <div class="detail-info">
           <${tag} id="${titleId}" tabindex="-1">${esc(w.titulo)}</${tag}>
           ${hasValue(w.descripcion)?`<p class="detail-description">${esc(w.descripcion)}</p>`:''}
-          ${fields.length?`<section class="technical" aria-labelledby="${titleId}-tecnica"><h3 class="technical-label" id="${titleId}-tecnica">${tr("Ficha técnica")}</h3><dl>${fields.map(([k,v])=>`<div><dt>${tr(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`:''}
+          ${fields.length?`<section class="museum-plaque" aria-labelledby="${titleId}-tecnica"><h3 class="museum-plaque-heading" id="${titleId}-tecnica">${tr("Ficha técnica")}</h3><dl>${fields.map(([k,v])=>`<div><dt>${tr(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`:''}
           ${saleFields.length?`<dl class="detail-sale">${saleFields.map(([k,v])=>`<div><dt>${tr(k)}</dt><dd>${k==='Precio'?v:esc(tr(v))}</dd></div>`).join('')}</dl>`:''}
           <div class="detail-actions">
             <button class="action" type="button" data-interest="${esc(w.id)}">${tr("Me interesa esta obra")} <span aria-hidden="true">↗</span></button>
@@ -262,7 +251,7 @@
     if(copyOnly){await copy(button.closest('.detail-actions').querySelector('.share-status'));return;}
     let dlg=document.querySelector('#compartir');if(!dlg){dlg=document.createElement('dialog');dlg.id='compartir';dlg.setAttribute('aria-labelledby','share-title');document.body.append(dlg);}
     const u=encodeURIComponent(link),title=encodeURIComponent(`${w.titulo} — ANVINEZ`);
-    dlg.innerHTML=`<section class="share-panel">${closeButton(tr("Cerrar compartir"))}<h2 id="share-title">${tr("Compartir obra")}</h2><div class="share-preview">${pic(w,true)}<strong>${esc(w.titulo)}</strong></div><div class="share-options">${navigator.share?`<button type="button" data-native>${tr("Compartir desde el dispositivo ↗")}</button>`:''}<a href="https://wa.me/?text=${title}%20${u}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener noreferrer">Facebook ↗</a><a href="mailto:?subject=${title}&amp;body=${u}">${tr("Correo electrónico ↗")}</a><button type="button" data-share-copy>${tr("Copiar enlace")}</button></div><p class="share-help">${tr("Para Instagram, copia el enlace o utiliza el menú del dispositivo si está disponible.")}</p><p role="status" class="share-status"></p></section>`;
+    dlg.innerHTML=`<section class="share-panel">${closeButton(tr("Cerrar compartir"))}<h2 id="share-title">${tr("Compartir obra")}</h2><div class="share-preview">${pic(w,true)}<strong>${esc(w.titulo)}</strong></div><div class="share-options">${navigator.share?`<button type="button" data-native>${tr("Compartir desde el dispositivo ↗")}</button>`:''}<a href="https://wa.me/?text=${title}%20${u}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener noreferrer">Facebook ↗</a><a href="mailto:?subject=${title}&amp;body=${u}">${tr("Correo electrónico ↗")}</a><button type="button" data-share-copy>${tr("Copiar enlace")}</button></div><p role="status" class="share-status"></p></section>`;
     dlg.showModal();const status=dlg.querySelector('[role=status]');dlg.querySelector('[data-share-copy]').onclick=()=>copy(status);const native=dlg.querySelector('[data-native]');if(native)native.onclick=async()=>{try{await navigator.share({title:w.titulo,url:link});}catch(e){if(e.name!=='AbortError')status.textContent=tr("No se ha podido abrir el menú. Puedes copiar el enlace.");}};
   }
   if(window.AnvinezPreview){const work=obras.find(x=>x.id===window.AnvinezPreview);if(work)openDetail(work);document.addEventListener('click',e=>{if(e.target.closest('a,[data-share],[data-copy],[data-interest],#logo-menu,.header-trigger,[data-language-choice],[data-language-toggle],[data-gallery-toggle],[data-open-gallery]')){e.preventDefault();e.stopImmediatePropagation();}},true);document.addEventListener('change',e=>{if(e.target.matches('[data-language]'))e.stopImmediatePropagation();},true);}
