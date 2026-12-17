@@ -1,6 +1,36 @@
 /* Interfaz y traducciones locales. El contenido original no se modifica. */
 (() => {
 const dictionary = {
+  "Preparar correo":{en:"Compose email",de:"E-Mail vorbereiten",fr:"Préparer le courriel"},
+  "Enviar consulta":{en:"Send enquiry",de:"Anfrage senden",fr:"Envoyer la demande"},
+  "La web no almacena los datos de los formularios. Si se configura el correo del artista, la consulta se prepara en tu aplicación de correo para que puedas revisarla y enviarla.":{en:"The website does not store form data. If the artist’s email is configured, the enquiry is composed in your email application so you can review and send it.",de:"Die Website speichert keine Formulardaten. Wenn die E-Mail-Adresse des Künstlers eingerichtet ist, wird die Anfrage in Ihrem E-Mail-Programm zum Prüfen und Senden vorbereitet.",fr:"Le site ne conserve pas les données des formulaires. Si l’adresse de l’artiste est configurée, la demande est préparée dans votre messagerie pour que vous puissiez la vérifier et l’envoyer."},
+  "Privacidad":{"en": "Privacy", "de": "Datenschutz", "fr": "Confidentialité"},
+  "Cookies y almacenamiento":{"en": "Cookies and storage", "de": "Cookies und Speicher", "fr": "Cookies et stockage"},
+  "Esta demostración no incorpora cookies de análisis ni publicidad.":{"en": "This demonstration includes no analytics or advertising cookies.", "de": "Diese Demo enthält keine Analyse- oder Werbe-Cookies.", "fr": "Cette démonstration ne contient pas de cookies d’analyse ni de publicité."},
+  "La elección de idioma se guarda en el almacenamiento local de tu navegador.":{"en": "Your language choice is saved in your browser’s local storage.", "de": "Die Sprachauswahl wird im lokalen Speicher Ihres Browsers gespeichert.", "fr": "Votre choix de langue est enregistré dans le stockage local de votre navigateur."},
+  "Catálogo de demostración":{"en": "Demo catalogue", "de": "Demo-Katalog", "fr": "Catalogue de démonstration"},
+  "En el mismo navegador, el administrador de prueba conserva sus cambios localmente.":{"en": "The demo admin saves its changes locally in the same browser.", "de": "Die Demo-Verwaltung speichert Änderungen lokal im selben Browser.", "fr": "L’administration de démonstration conserve ses modifications localement dans le même navigateur."},
+  "Las tipografías se solicitan desde Google Fonts; este servicio externo puede recibir datos técnicos de conexión.":{"en": "Fonts are requested from Google Fonts; this external service may receive technical connection data.", "de": "Schriftarten werden von Google Fonts geladen; dieser externe Dienst kann technische Verbindungsdaten erhalten.", "fr": "Les polices sont chargées depuis Google Fonts ; ce service externe peut recevoir des données techniques de connexion."},
+  "Borrar idioma guardado":{"en": "Clear saved language", "de": "Gespeicherte Sprache löschen", "fr": "Effacer la langue enregistrée"},
+  "Idioma guardado eliminado. El idioma de esta página no cambia.":{"en": "Saved language cleared. The language of this page stays the same.", "de": "Gespeicherte Sprache gelöscht. Die Sprache dieser Seite bleibt unverändert.", "fr": "Langue enregistrée effacée. La langue de cette page reste inchangée."},
+  "No se pudo acceder al almacenamiento local.":{"en": "Local storage could not be accessed.", "de": "Auf den lokalen Speicher konnte nicht zugegriffen werden.", "fr": "Impossible d’accéder au stockage local."},
+  "Esta web es una demostración de la galería ANVINEZ.":{"en": "This website is a demonstration of the ANVINEZ gallery.", "de": "Diese Website ist eine Demo der ANVINEZ-Galerie.", "fr": "Ce site est une démonstration de la galerie ANVINEZ."},
+  "Los formularios de contacto y newsletter no envían ni guardan los datos introducidos en esta versión.":{"en": "Contact and newsletter forms do not send or save the data entered in this version.", "de": "Kontakt- und Newsletterformulare senden oder speichern die eingegebenen Daten in dieser Version nicht.", "fr": "Les formulaires de contact et de newsletter n’envoient ni ne conservent les données saisies dans cette version."},
+  "Los enlaces de correo, teléfono y redes sociales abren servicios externos que gestionan sus propios datos.":{"en": "Email, phone and social media links open external services that manage their own data.", "de": "E-Mail-, Telefon- und Social-Media-Links öffnen externe Dienste, die ihre eigenen Daten verwalten.", "fr": "Les liens e-mail, téléphone et réseaux sociaux ouvrent des services externes qui gèrent leurs propres données."},
+  "Antes del lanzamiento se incorporará la información definitiva de privacidad y del titular de la web.":{"en": "The final privacy and website owner information will be added before launch.", "de": "Die endgültigen Datenschutz- und Betreiberinformationen werden vor dem Start ergänzt.", "fr": "Les informations définitives sur la confidentialité et le propriétaire du site seront ajoutées avant le lancement."},
+  "Pendiente de configurar":{en:"Not configured yet",de:"Noch nicht eingerichtet",fr:"Pas encore configuré"},
+  "Teléfono":{en:"Phone",de:"Telefon",fr:"Téléphone"},
+  "Disponible cuando la galería esté publicada.":{en:"Available when the gallery is published.",de:"Verfügbar, sobald die Galerie veröffentlicht ist.",fr:"Disponible dès la publication de la galerie."},
+  "¿Te interesa alguna obra?": {en:"Interested in an artwork?",de:"Interessieren Sie sich für ein Werk?",fr:"Une œuvre vous intéresse ?"},
+  "Ponte en contacto": {en:"Get in touch",de:"Kontakt aufnehmen",fr:"Nous contacter"},
+  "Redes sociales": {en:"Social media",de:"Soziale Medien",fr:"Réseaux sociaux"},
+  "Compartir galería": {en:"Share the gallery",de:"Galerie teilen",fr:"Partager la galerie"},
+  "Compartir galería en Facebook": {en:"Share the gallery on Facebook",de:"Galerie auf Facebook teilen",fr:"Partager la galerie sur Facebook"},
+  "Compartir galería por WhatsApp": {en:"Share the gallery via WhatsApp",de:"Galerie über WhatsApp teilen",fr:"Partager la galerie via WhatsApp"},
+  "Todos los derechos reservados.": {en:"All rights reserved.",de:"Alle Rechte vorbehalten.",fr:"Tous droits réservés."},
+  "Volver arriba": {en:"Back to top",de:"Nach oben",fr:"Haut de page"},
+  "Si te interesa adquirir una obra o conocer su disponibilidad, puedes escribirnos desde aquí.": {en:"If you would like to acquire a work or ask about its availability, you can get in touch here.",de:"Wenn Sie ein Werk erwerben oder sich nach seiner Verfügbarkeit erkundigen möchten, können Sie uns hier schreiben.",fr:"Si vous souhaitez acquérir une œuvre ou connaître sa disponibilité, vous pouvez nous écrire ici."},
+
 "ANVINEZ · más allá de lo visible. Galería digital de pintura.": {en:"ANVINEZ · beyond the visible. Digital painting gallery.",de:"ANVINEZ · jenseits des Sichtbaren. Digitale Gemäldegalerie.",fr:"ANVINEZ · au-delà du visible. Galerie numérique de peinture."},
 "El arte empieza con una conversación.": {"en": "Art begins with a conversation.", "de": "Kunst beginnt mit einem Gespräch.", "fr": "L’art commence par une conversation."}, "Obras visibles:": {"en": "Visible artworks:", "de": "Sichtbare Werke:", "fr": "Œuvres visibles :"},
 "Filtrar obras": {"en": "Filter artworks", "de": "Werke filtern", "fr": "Filtrer les œuvres"},
@@ -538,7 +568,21 @@ const builtIn=(item,type,field)=>{
 };
 function content(item,type,fields){const out={...item};if(lang==='es')return out;for(const f of fields){const v=item.traducciones?.[lang]?.[f];out[f]=typeof v==='string'&&v.trim()?v:builtIn(item,type,f);}return out;}
 function localized(db){return {...db,tecnicas:db.tecnicas.map(t=>content(t,'tecnicas',['nombre'])),colecciones:db.colecciones.map(c=>content(c,'colecciones',['nombre','descripcion'])),obras:db.obras.map(w=>({...content(w,'obras',['titulo','descripcion','soporte','alt','pieImagen','precio','estado']),detalles:(w.detalles||[]).map(d=>typeof d==='string'?d:content(d,'detalle',['titulo','alt','texto']))})),ajustes:content(db.ajustes||{},'ajustes',['subtitulo','fragmentos'])};}
-function selector(compact=false){return `<label class="language-picker ${compact?'compact-language':''}"><span class="visually-hidden">${tr('Idioma')}</span>${compact?`<span class="language-code" aria-hidden="true">${lang.toUpperCase()} ⌄</span>`:''}<select aria-label="${tr('Idioma')}" data-language>${Object.entries(languages).map(([code,name])=>`<option value="${code}" lang="${code}" ${lang===code?'selected':''}>${name}</option>`).join('')}</select></label>`;}
-function install(){document.documentElement.lang=lang;const skip=document.querySelector('.skip');if(skip)skip.textContent=tr('Saltar al contenido');document.addEventListener('change',e=>{if(!e.target.matches('[data-language]')||!valid(e.target.value))return;try{localStorage.setItem(key,e.target.value);}catch{}const url=new URL(location.href);url.searchParams.set('lang',e.target.value);location.assign(url.href);});}
-window.AnvinezI18n={lang,languages,tr,localized,selector,install};
+function selector(){
+  const urlFor=code=>{const url=new URL(location.href);url.searchParams.set('lang',code);return url.href.replace(/&/g,'&amp;').replace(/"/g,'&quot;');};
+  return `<div class="language-switch"><button type="button" class="language-toggle" data-language-toggle aria-expanded="false" aria-controls="language-options" aria-label="${tr('Idioma')}: ${languages[lang]}"><svg class="language-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span class="language-full" lang="${lang}">${languages[lang]}</span><span class="language-short" aria-hidden="true">${lang.toUpperCase()}</span></button><div class="language-options" id="language-options" hidden><p>${tr('Idioma')}</p>${Object.entries(languages).map(([code,name])=>`<a href="${urlFor(code)}" data-language-choice="${code}" lang="${code}" hreflang="${code}" ${lang===code?'aria-current="true"':''}><span>${name}</span><span class="language-option-code" aria-hidden="true">${code.toUpperCase()}${lang===code?' ✓':''}</span></a>`).join('')}</div></div>`;
+}
+function closeSelector(focus=false){const toggle=document.querySelector('[data-language-toggle]'),panel=document.querySelector('#language-options');if(!toggle||!panel)return;panel.hidden=true;toggle.setAttribute('aria-expanded','false');if(focus)toggle.focus();}
+function install(){
+ document.documentElement.lang=lang;
+ const skip=document.querySelector('.skip');if(skip)skip.textContent=tr('Saltar al contenido');
+ document.addEventListener('click',e=>{
+   const toggle=e.target.closest('[data-language-toggle]');
+   if(toggle){const panel=document.getElementById('language-options');if(!panel)return;if(!panel.hidden){closeSelector();return;}panel.hidden=false;toggle.setAttribute('aria-expanded','true');return;}
+   if(!e.target.closest('.language-switch'))closeSelector();
+ });
+ document.addEventListener('keydown',e=>{const panel=document.getElementById('language-options');if(!panel||panel.hidden)return;if(e.key==='Escape'){e.preventDefault();closeSelector(true);}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!e.target.closest('.language-switch'))return;e.preventDefault();const links=[...panel.querySelectorAll('a')],index=links.indexOf(document.activeElement);links[index<0?(e.key==='ArrowDown'?0:links.length-1):(index+(e.key==='ArrowDown'?1:-1)+links.length)%links.length].focus();}});
+ document.addEventListener('focusin',e=>{if(!e.target.closest('.language-switch'))closeSelector();});
+}
+window.AnvinezI18n={lang,languages,tr,localized,selector,install,closeSelector};
 })();
