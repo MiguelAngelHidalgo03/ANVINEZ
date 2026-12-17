@@ -1,460 +1,175 @@
-/* ANVINEZ · Presentación visual, HTML / CSS / JS. No realiza envíos. */
 (() => {
   'use strict';
-
-  // Contenido de demostración: los títulos descriptivos, precios y estados
-  // deben ser confirmados por ANVINEZ antes de publicar la web.
-  const artworks = [
-    {
-      id: 'respect-kids', title: 'Respect Kids', image: 'assets/respect-kids.webp',
-      alt: 'Dos figuras infantiles con pequeños trazos multicolor sobre papel claro.',
-      description: 'Dos figuras enfrentadas, realizadas mediante múltiples líneas y pequeños toques de color.',
-      sold: false, kind: 'Pintura', type: 'Figuras', profile: ['figura', 'vibrante', 'dinamico']
-    },
-    {
-      id: 'game-over', title: 'Game Over', image: 'assets/game-over.webp',
-      alt: 'Figura recostada y expresiva con las palabras Game Over.',
-      description: 'Figura recostada de mirada frontal. La composición combina trazos expresivos y una paleta vibrante.',
-      sold: false, kind: 'Pintura', type: 'Figuras', profile: ['figura', 'vibrante', 'dinamico'],
-      priceNormal: 460, priceDiscount: 380 // Ejemplo ficticio de descuento
-    },
-    {
-      id: 'estrella', title: 'Estrella de Levante', image: 'assets/estrella-de-levante.webp',
-      alt: 'Botella antigua de Estrella de Levante en tonalidades rojizas y ocres.',
-      description: 'Representación de una botella antigua sobre un fondo con manchas y transparencias de color.',
-      sold: true, kind: 'Pintura', type: 'Objetos', profile: ['objeto', 'suave', 'sereno']
-    },
-    {
-      id: 'retrato-azul', title: 'Retrato azul', image: 'assets/retrato-azul.webp',
-      alt: 'Retrato de figura sacando la lengua, con fondo azul y pinceladas multicolores.',
-      description: 'Retrato frontal de una figura con expresión traviesa. Un fondo azul contrasta con trazos de muchos colores.',
-      sold: false, kind: 'Pintura', type: 'Retratos', profile: ['figura', 'vibrante', 'dinamico'],
-      priceNormal: 320 // Ejemplo ficticio de precio normal
-    },
-    {
-      id: 'reposo', title: 'En reposo', image: 'assets/reposo.webp',
-      alt: 'Figura con el rostro apoyado sobre un brazo y fondo verde.',
-      description: 'Figura con el rostro apoyado en el brazo, construida a partir de capas de pinceladas y tonos verdes.',
-      sold: false, kind: 'Pintura', type: 'Retratos', profile: ['figura', 'suave', 'sereno']
-    }
-  ];
-  const theme = document.body.dataset.theme || 'editorial';
-  const gallery = document.getElementById('art-grid');
-  const workDialog = document.getElementById('work-dialog');
-  const contactDialog = document.getElementById('contact-dialog');
-  let returnFocus = null;
-  let expoDialog = null; // Visor inmersivo creado por JavaScript.
-
-  const formatPrice = amount => new Intl.NumberFormat('es-ES', {
-    style: 'currency', currency: 'EUR', maximumFractionDigits: 0
-  }).format(amount);
-
-  function cardPrice(work) {
-    if (work.sold) return '';
-    if (Number.isFinite(work.priceDiscount) && Number.isFinite(work.priceNormal)) {
-      return `<span class="work-card__price"><del>${formatPrice(work.priceNormal)}</del> <b>${formatPrice(work.priceDiscount)}</b> <small>Ejemplo</small></span>`;
-    }
-    if (Number.isFinite(work.priceDiscount)) {
-      return `<span class="work-card__price"><b>${formatPrice(work.priceDiscount)}</b> <small>Ejemplo</small></span>`;
-    }
-    if (Number.isFinite(work.priceNormal)) {
-      return `<span class="work-card__price">${formatPrice(work.priceNormal)} <small>Ejemplo</small></span>`;
-    }
-    return '';
+  const i18n=window.AnvinezI18n, tr=i18n.tr; i18n.install();
+  const data=i18n.localized(window.catalogo);
+  const {tecnicas, colecciones, ajustes={}} = data;
+  const obras=data.obras.filter(w=>w.publicada!==false && tecnicas.some(t=>t.id===w.tecnicaId));
+  const page = document.body.dataset.page;
+  if(page==='inicio')document.title=tr('Galería de obras')+' — ANVINEZ'; else if(page==='fragmentos')document.title=tr('Fragmentos del artista')+' — ANVINEZ'; else if(page==='contacto')document.title=tr('Contacto')+' — ANVINEZ';
+  const params = new URLSearchParams(location.search);if(window.AnvinezPreview)params.set('id',window.AnvinezPreview);
+  const main = document.querySelector('main'); main.classList.add('wrap');
+  const ficha = document.querySelector('#ficha');
+  const consulta = document.querySelector('#consulta');
+  const ampliacion = document.querySelector('#ampliacion');
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+  const tech = id => tecnicas.find(t=>t.id===id);
+  const coll = id => colecciones.find(c=>c.id===id);
+  const techHref = id => `tecnica.html?id=${encodeURIComponent(id)}`;
+  const workHref = id => `obra.html?id=${encodeURIComponent(id)}`;
+  const ordered = arr => [...arr].sort((a,b)=>(a.orden??0)-(b.orden??0));
+  const pic = (w, eager=false, preview=false) => w.imagenLocal ? `<img src="${esc(w.imagenLocal)}" alt="${esc(w.alt || w.titulo)}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">` : `<img src="assets/${esc(w.imagen)}-800.webp" srcset="assets/${esc(w.imagen)}-400.webp ${w.anchos[0]}w, assets/${esc(w.imagen)}-800.webp ${w.anchos[1]}w, assets/${esc(w.imagen)}-2000.webp ${w.anchos[2]}w" sizes="(max-width: 600px) ${preview?'94vw':'90vw'}, 46vw" alt="${esc(w.alt || w.titulo)}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
+  const head = (title, label, side='') => `<div class="page-head"><div><h1>${esc(title)}</h1></div>${side?`<p>${esc(side)}</p>`:''}</div>`;
+  const crumbs = (extra='') => `<div class="crumbs"><a href="index.html">${tr("Inicio")}</a>${extra?' / '+extra:''}</div>`;
+  const closeButton = (label=tr("Cerrar"))=>`<button class="close" type="button" data-close aria-label="${esc(label)}">×</button>`;
+  // El sello oficial se revela con máscaras de pincel; el SVG final no se modifica.
+  const sealSvg = `<svg class="seal-svg" viewBox="178 40 880 1175" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><mask id="seal-base-mask" maskUnits="userSpaceOnUse" x="178" y="40" width="880" height="1175"><path class="paint-base" d="M 624 622 C 624 522 746 475 814 575 C 912 720 725 891 537 803 C 280 683 392 345 665 366 C 1020 394 1090 774 804 969 C 488 1185 98 844 185 485 C 262 160 684 75 990 290" fill="none" stroke="white" stroke-width="345" stroke-linecap="round" pathLength="1"/><rect class="paint-finish-base" x="178" y="40" width="880" height="1175" fill="white"/></mask><mask id="seal-sign-mask" maskUnits="userSpaceOnUse" x="178" y="40" width="880" height="1175"><path class="paint-sign paint-sign-a" d="M 365 1200 Q 350 890 625 285 L 505 930 Q 700 460 1000 55" fill="none" stroke="white" stroke-width="105" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><path class="paint-sign paint-sign-b" d="M 199 930 Q 595 620 965 425" fill="none" stroke="white" stroke-width="80" stroke-linecap="round" pathLength="1"/><path class="paint-sign paint-sign-c" d="M 580 790 Q 730 710 875 665" fill="none" stroke="white" stroke-width="100" stroke-linecap="round" pathLength="1"/><rect class="paint-finish-sign" x="178" y="40" width="880" height="1175" fill="white"/></mask></defs><g mask="url(#seal-base-mask)"><path fill="#432A1A" fill-rule="evenodd" d="M368,1191.11L360.88,1175.87Q355.81,1165 353.8,1157.5L353.8,1157.5Q351.8,1150 349.6,1138.2L348.77,1133.8Q346.57,1122 345.46,1110.05L344.62,1100.95Q343.51,1089 343.51,1077L343.51,1069Q343.51,1057 344.53,1045.04L345.55,1032.96Q346.57,1021 348.11,1009.1L349.04,1001.9Q350.57,990 352.73,978.2L354.27,969.8Q356.43,958 356.29,956L356.29,956Q356.14,954 347.45,945.72L331.23,930.28Q322.54,922 314.9,912.75L288,880.22L287,880.39Q286,880.57 275.96,887.14L240.04,910.64Q230,917.22 223,920.66L223,920.66Q216,924.11 215.08,924.05L214.16,924L215.58,920.93Q217,917.86 225.79,909.69L275.98,863L254.95,828.27Q248.74,818 243.39,807.26L242.14,804.74Q236.8,794 232.16,782.93L228.44,774.07Q223.8,763 220,751.62L219.59,750.38Q215.8,739 212.97,727.34L209.4,712.66Q206.57,701 204.77,689.14L203.37,679.86Q201.57,668 200.72,656.03L200.36,650.97Q199.51,639 199.51,628L199.51,628Q199.51,617 200.33,605.03L200.75,598.97Q201.57,587 203.33,575.13L203.81,571.87Q205.57,560 208.22,548.3L210.16,539.7Q212.8,528 216.52,516.59L223.08,496.41Q226.8,485 231.59,474L235.94,464Q240.74,453 246.28,442.35L249.25,436.65Q254.78,426 261.14,415.82L268.42,404.18Q274.78,394 282.03,384.43L296.3,365.57Q303.54,356 311.52,347.04L312.02,346.48Q320,337.51 328.48,329.02L332.52,324.99Q341,316.5 350.04,308.61L355.96,303.44Q365,295.54 374.55,288.27L377.45,286.06Q387,278.78 396.98,272.13L401.02,269.44Q411,262.78 421.37,256.74L424.63,254.83Q435,248.78 445.84,243.64L464.16,234.94Q475,229.8 486.32,225.82L500.68,220.78Q512,216.8 523.6,213.72L531.4,211.65Q543,208.57 554.84,206.6L573.16,203.54Q585,201.57 596.97,200.69L601.03,200.39Q613,199.5 624,199.5L624,199.5Q635,199.51 646.97,200.39L651.03,200.69Q663,201.57 674.86,203.37L684.14,204.77Q696,206.57 707.64,209.48L725.36,213.9Q737,216.8 748.29,220.88L761.71,225.72Q773,229.8 783.9,234.81L812,247.73L853.2,194.49Q860.54,185 868.57,176.08L888.48,153.92Q896.5,145 905.14,136.67L917.36,124.88Q926,116.54 935.08,108.7L938.92,105.39Q948,97.54 957.45,90.15L961.55,86.95Q971,79.55 980.5,73.78L990.01,68L990.06,69Q990.12,70 987.29,74.5L987.29,74.5Q984.46,79 977.5,86.5L977.5,86.5Q970.54,94 962.89,103.24L949.2,119.76Q941.54,129 934.19,138.48L917.35,160.21Q910,169.69 902.98,179.43L885.8,203.27Q878.78,213 872.24,223.06L844.27,266L858.35,276.41Q868,283.54 877.19,291.26L890.3,302.28Q899.49,310 907.84,318.62L923.11,334.38Q931.46,343 938.95,352.37L948.51,364.32Q956,373.69 962.73,383.63L972.49,398.06Q979.22,408 984.95,418.54L992.53,432.46Q998.26,443 1002.98,454.04L1011.49,473.96Q1016.2,485 1019.78,496.45L1022.62,505.55Q1026.2,517 1028.87,528.7L1031.76,541.3Q1034.43,553 1036.08,564.89L1037.78,577.11Q1039.43,589 1039.96,596.5L1039.96,596.5Q1040.49,604 1040.49,616L1040.49,632Q1040.49,644 1039.54,655.96L1039.38,658.04Q1038.43,670 1036.41,681.83L1033.45,699.17Q1031.43,711 1028.22,722.56L1022.41,743.44Q1019.2,755 1014.85,766.18L1009.55,779.82Q1005.2,791 999.84,801.73L994.58,812.27Q989.22,823 983.72,832.5L983.72,832.5Q978.22,842 971.56,851.98L968.87,856.02Q962.22,866 954.9,875.51L948.77,883.49Q941.46,893 933.51,902L926.44,910Q918.5,919 909.68,927.14L887.82,947.32Q879,955.46 869.65,962.73L869.65,962.73Q860.31,970 850.38,976.75L844.92,980.47Q835,987.22 824.59,993.18L810.41,1001.3Q800,1007.26 789.03,1012.12L765.97,1022.34Q755,1027.2 743.58,1030.89L732.42,1034.51Q721,1038.2 709.36,1041.1L707.64,1041.53Q696,1044.43 685,1046.43L685,1046.43Q674,1048.43 662.06,1049.67L646.94,1051.25Q635,1052.49 623,1052.49L611,1052.49Q599,1052.49 587.07,1051.21L563.93,1048.71Q552,1047.43 540.31,1044.71L519.69,1039.92Q508,1037.2 496.7,1033.16L477.3,1026.24Q466,1022.2 455.2,1016.96L441.8,1010.45Q431,1005.22 420.61,999.22L415.39,996.21Q405,990.22 398,985.5L398,985.5Q391,980.78 389.5,980.57L388,980.35L381.16,1011.28Q378.57,1023 376.9,1034.88L372.24,1068.12Q370.57,1080 369.58,1091.96L369.49,1093.04Q368.51,1105 368.3,1117L368.1,1128Q367.89,1140 368.51,1151.98L368.88,1159.02Q369.5,1171 368.88,1173.5L368.88,1173.5Q368.26,1176 368.87,1178L368.87,1178Q369.49,1180 368.74,1185.56Z"/><path fill="#D6C3AD" fill-rule="evenodd" d="M276,861.79L263.29,842.08Q256.78,832 251.12,821.42L246.4,812.58Q240.74,802 235.91,791.01L230.63,778.99Q225.8,768 221.87,756.66L220.73,753.34Q216.8,742 213.81,730.38L211.56,721.62Q208.57,710 206.64,698.16L203.5,678.84Q201.57,667 200.84,655.02L200.23,644.98Q199.51,633 199.87,621.01L200.14,611.99Q200.51,600 201.86,588.08L202.22,584.92Q203.57,573 205.8,561.21L207.57,551.79Q209.8,540 212.99,528.43L214.61,522.57Q217.8,511 221.9,499.72L225.7,489.28Q229.8,478 234.68,467.04L237.39,460.96Q242.27,450 248.01,439.46L255.05,426.54Q260.78,416 267.44,406.02L278.34,389.68Q285,379.69 292.45,370.28L297.1,364.41Q304.54,355 312.58,346.08L314.97,343.43Q323,334.51 331.64,326.19L342.36,315.87Q351,307.54 360.37,300.05L377.32,286.49Q386.69,279 396.68,272.34L401.02,269.44Q411,262.78 421.41,256.82L428.59,252.7Q439,246.74 449.87,241.64L462.13,235.89Q473,230.8 484.29,226.74L500.71,220.85Q512,216.8 523.62,213.81L532.38,211.56Q544,208.57 555.82,206.49L566.18,204.66Q578,202.57 589.96,201.55L602.04,200.53Q614,199.51 625.99,199.86L638.01,200.22Q650,200.57 661.92,201.97L672.08,203.17Q684,204.57 695.76,206.94L698.24,207.43Q710,209.8 721.55,213.06L737.45,217.54Q749,220.8 760.14,225.27L777.86,232.38Q789,236.85 799.72,242.25L800.43,242.6Q811.15,248 811.4,248.5L811.66,249L806.33,257.15Q801,265.3 799.5,266.2L798,267.1L777.9,257.82Q767,252.8 755.71,248.72L742.29,243.88Q731,239.8 719.38,236.81L710.62,234.56Q699,231.57 687.16,229.6L680.84,228.54Q669,226.57 657.03,225.66L653.97,225.42Q642,224.51 630,224.51L621,224.51Q609,224.51 597.04,225.46L594.96,225.62Q583,226.57 571.18,228.65L553.82,231.72Q542,233.8 530.41,236.92L527.59,237.68Q516,240.8 504.71,244.88L491.29,249.72Q480,253.8 469.13,258.89L456.87,264.64Q446,269.74 435.61,275.75L430.39,278.77Q420,284.78 410.2,291.7L395.5,302.08Q385.69,309 376.47,316.67L370.22,321.87Q361,329.54 352.63,338.14L332.91,358.4Q324.54,367 317.05,376.37L311.49,383.32Q304,392.69 297.17,402.56L292.62,409.13Q285.78,419 279.74,429.37L277.83,432.63Q271.78,443 266.42,453.74L263.16,460.26Q257.8,471 253.27,482.11L251.33,486.89Q246.8,498 243.19,509.44L238.41,524.56Q234.8,536 232.1,547.69L231.27,551.31Q228.57,563 226.81,574.87L226.33,578.13Q224.57,590 223.69,601.97L223.39,606.03Q222.51,618 222.89,629.99L223.18,639.01Q223.57,651 224.97,662.92L226.17,673.08Q227.57,685 230.18,696.71L233.2,710.29Q235.8,722 239.36,733.46L241.24,739.54Q244.8,751 249.32,762.11L253.48,772.32Q258,783.43 263.5,794.1L269.29,805.33Q274.78,816 281.1,826.2L293.98,847L286.99,853.73Q280,860.46 278,861.12Z M432.67,1005.71Q422,1000.22 412,994.22L412,994.22Q402,988.22 395,983.15L388,978.08L394,953.83L395.5,954.3Q397,954.78 406.89,961.58L408.11,962.42Q418,969.22 428.33,975.32L429.67,976.11Q440,982.22 450.79,987.46L466.21,994.95Q477,1000.2 488.29,1004.26L504.71,1010.15Q516,1014.2 527.62,1017.21L528.38,1017.41Q540,1020.43 551.81,1022.54L556.19,1023.32Q568,1025.43 579.95,1026.57L588.05,1027.35Q600,1028.49 612,1028.49L624,1028.49Q636,1028.49 647.5,1027.46L647.5,1027.46Q659,1026.43 670.82,1024.38L683.18,1022.25Q695,1020.2 706.62,1017.19L710.38,1016.21Q722,1013.2 732.5,1009.7L732.5,1009.7Q743,1006.2 754.05,1001.53L764.95,996.93Q776,992.26 786.58,986.6L795.42,981.88Q806,976.22 816.03,969.62L831.28,959.59Q841.31,953 850.71,945.54L861.6,936.91Q871,929.46 879.6,921.09L899.4,901.85Q908,893.49 915.82,884.38L918.64,881.1Q926.46,872 933.66,862.4L938.01,856.6Q945.22,847 951.55,836.81L961.88,820.19Q968.22,810 973.58,799.26L975.84,794.74Q981.2,784 985.72,772.88L989.68,763.12Q994.2,752 997.86,740.57L998.54,738.43Q1002.2,727 1005.11,715.36L1005.29,714.64Q1008.2,703 1010.28,691.18L1010.35,690.82Q1012.43,679 1013.65,667.06L1014.27,660.94Q1015.49,649 1015.49,637L1015.49,618Q1015.49,606 1014.46,594.5L1014.46,594.5Q1013.43,583 1011.46,571.16L1009.4,558.84Q1007.43,547 1004.53,535.36L1003.1,529.64Q1000.2,518 996.41,506.62L994,499.38Q990.2,488 986.2,478L986.2,478Q982.2,468 976.84,457.27L968.58,440.73Q963.22,430 956.88,419.81L946.55,403.19Q940.22,393 934.34,385L934.34,385Q928.46,377 920.77,367.78L916.14,362.22Q908.46,353 899.98,344.51L888.97,333.49Q880.49,325 871.9,317.5L871.9,317.5Q863.31,310 853.62,302.92L841.53,294.08Q831.84,287 831.6,286L831.6,286Q831.37,285 836.43,277L836.43,277Q841.5,269 842.25,268.1L843,267.21L844.5,267.5Q846,267.79 855.7,274.85L859.3,277.48Q869,284.54 878.18,292.28L891.82,303.77Q901,311.5 909.34,320.13L922.12,333.37Q930.46,342 938.13,351.23L938.33,351.47Q946,360.69 953.13,370.35L956.09,374.35Q963.22,384 969.87,393.98L970.56,395.02Q977.22,405 982.72,414.5L982.72,414.5Q988.22,424 993.58,434.74L998.84,445.26Q1004.2,456 1008.73,467.11L1010.67,471.89Q1015.2,483 1018.75,494.46L1024.65,513.54Q1028.2,525 1030.51,536.78L1035.12,560.22Q1037.43,572 1038.54,583.95L1039.38,593.05Q1040.49,605 1040.49,617L1040.49,630Q1040.49,642 1039.31,653.94L1037.61,671.06Q1036.43,683 1034.02,694.76L1029.61,716.24Q1027.2,728 1023.59,739.44L1018.81,754.56Q1015.2,766 1010.63,777.1L1007.83,783.9Q1003.26,795 997.68,805.62L987.8,824.38Q982.22,835 975.56,844.98L962.66,864.32Q956,874.31 948.44,883.62L937.02,897.68Q929.46,907 921.16,915.67L915.3,921.79Q907,930.46 897.92,938.31L879.08,954.61Q870,962.46 860.2,969.39L844.8,980.29Q835,987.22 824.54,993.1L804.46,1004.38Q794,1010.26 783.01,1015.09L770.99,1020.37Q760,1025.2 748.66,1029.11L742.34,1031.29Q731,1035.2 719.36,1038.1L701.64,1042.52Q690,1045.43 678.12,1047.13L659.88,1049.73Q648,1051.43 636,1051.7L613,1052.22Q601,1052.49 589.05,1051.45L577.95,1050.48Q566,1049.43 554.2,1047.24L538.8,1044.39Q527,1042.2 515.51,1038.73L495.49,1032.67Q484,1029.2 472.91,1024.61L465.65,1021.6Q454.57,1017 443.9,1011.5Z M357,952.63L356,952.53Q355,952.42 352.5,950.44L352.5,950.44Q350,948.46 341.36,940.13L331.19,930.33Q322.54,922 314.7,912.92L311.39,909.08Q303.54,900 296.46,890.32L288.91,880L289.33,879Q289.75,878 296.38,873.39L296.38,873.39Q303,868.79 305,867.87L307,866.96L307.86,867.48Q308.72,868 316.29,877.31L327.98,891.69Q335.54,901 343.97,909.55L362.14,928L361.79,931.5Q361.43,935 359.21,943.82Z"/></g><path mask="url(#seal-sign-mask)" fill="#FDFAF6" fill-rule="evenodd" d="M367.5,1187.98Q367,1187.78 364.9,1182.39L364.9,1182.39Q362.8,1177 360.19,1167L360.19,1167Q357.57,1157 355.7,1145.15L353.44,1130.85Q351.57,1119 351.04,1112.5L351.04,1112.5Q350.5,1106 350.5,1094L350.51,1074Q350.51,1062 351.8,1050.07L356.27,1008.93Q357.57,997 359.57,985.17L367.57,937.83Q369.57,926 372,914.25L380.15,874.75Q382.57,863 385.41,851.34L389.96,832.66Q392.8,821 396,810L396,810Q399.2,799 399.35,797L399.49,795L398.75,794.94Q398,794.89 388.21,801.83L229.85,914.06Q220.06,921 219.11,921L218.17,921L230.23,909.73Q239,901.54 248.23,893.88L288.77,860.21Q298,852.54 307.43,845.12L355.27,807.43Q364.69,800 374.28,792.78L397.63,775.22Q407.21,768 410.57,756.48L427.45,698.52Q430.8,687 434.54,675.6L448.06,634.4Q451.8,623 456.07,611.79L471.53,571.21Q475.8,560 480.6,549L495.2,515.56Q500,504.57 505.3,493.8L525.49,452.77Q530.78,442 536.74,431.58L560.83,389.42Q566.78,379 573.39,368.98L591.39,341.71Q598,331.69 605.4,322.25L620.14,303.44Q627.54,294 630.77,290.67L634,287.35L634.8,288L620.97,338.43Q617.8,350 614.98,361.66L597.39,434.34Q594.57,446 592.13,457.75L565.01,588.25Q562.57,600 560.32,611.79L551.84,656.21Q549.59,668 549.79,669.04L550,670.08L552.5,669.15Q555,668.22 565.03,661.63L603.17,636.59Q613.2,630 618.3,619.14L669.63,509.86Q674.74,499 680.1,488.27L693.37,461.73Q698.74,451 704.42,440.43L715.1,420.57Q720.78,410 726.74,399.58L734.83,385.42Q740.78,375 747.06,364.77L769.51,328.23Q775.78,318 782.37,307.97L790.2,296.03Q796.78,286 803.65,276.16L827.13,242.53Q834,232.69 841.3,223.17L863.25,194.53Q870.54,185 878.31,175.85L890.78,161.15Q898.54,152 906.91,143.4L928.14,121.6Q936.51,113 945.43,104.97L948.08,102.58Q957,94.54 966.33,87L974.67,80.25Q984,72.7 985.42,72.35L986.83,72L954.65,107.15Q946.54,116 938.81,125.17L927.28,138.83Q919.54,148 912.13,157.44L904.41,167.26Q897,176.69 889.94,186.4L863.84,222.29Q856.78,232 850.13,241.98L815.44,294.02Q808.78,304 802.54,314.25L765.03,375.75Q758.78,386 752.85,396.43L719.72,454.57Q713.78,465 708.1,475.57L690.42,508.43Q684.74,519 679.37,529.73L664.1,560.27Q658.74,571 653.6,581.85L645.88,598.15Q640.75,609 640.49,610.5L640.23,612L641.62,611.6Q643,611.21 652.95,604.49L684.05,583.5Q694,576.78 704.1,570.31L736.9,549.26Q747,542.78 757.34,536.7L804.66,508.87Q815,502.78 825.68,497.31L885.89,466.47Q896.57,461 907.55,456.18L927.01,447.63Q938,442.81 942.68,441.4L947.36,440L947.09,440.5Q946.82,441 936.33,446.83L896.49,468.96Q886,474.78 875.7,480.94L824.3,511.63Q814,517.78 803.88,524.23L747.12,560.34Q737,566.78 726.97,573.38L636.03,633.21Q626,639.8 620.9,650.67L601.9,691.14Q596.8,702 592.19,713.08L569.4,767.92Q564.8,779 560.65,790.26L547.94,824.74Q543.79,836 540,847.38L535.59,860.62Q531.8,872 528.4,883.51L518,918.66L517.32,917.83Q516.63,917 515.25,905.08L513.95,893.92Q512.57,882 512.55,870L512.53,853Q512.51,841 513.52,829.04L515.56,804.96Q516.57,793 518.11,781.1L522.03,750.9Q523.57,739 525.55,727.16L526.45,721.84Q528.43,710 528.29,708L528.16,706L527.08,705.91Q526,705.81 516.11,712.61L455.89,753.99Q446,760.78 437.89,766.89L437.89,766.89Q429.79,773 426.63,784.58L408.96,849.42Q405.8,861 403.01,872.67L392.59,916.33Q389.8,928 387.38,939.75L377.99,985.25Q375.57,997 373.53,1008.83L372.61,1014.17Q370.57,1026 369.08,1037.91L367.06,1054.09Q365.57,1066 364.75,1077.97L364.33,1084.03Q363.51,1096 363.51,1108L363.51,1128Q363.51,1140 364.39,1151.97L364.69,1156.03Q365.57,1168 366.79,1178.09L368,1188.19Z M438,745.57L439,745.5Q440,745.42 449.94,738.7L519.37,691.72Q529.31,685 530.89,683.5L530.89,683.5Q532.46,682 534.84,670.24L561.19,539.76Q563.57,528 566.35,516.33L581.02,454.67Q583.8,443 586.88,431.4L600.08,381.6Q603.16,370 603.08,368.61L603,367.21L600.89,369.61Q598.78,372 593.28,381L593.28,381Q587.78,390 581.93,400.47L560.64,438.53Q554.78,449 549.31,459.68L537.21,483.32Q531.74,494 526.74,504.91L508.8,544.09Q503.8,555 499.14,566.06L492.46,581.94Q487.8,593 483.47,604.19L475.12,625.81Q470.8,637 467.11,648.42L453.49,690.58Q449.8,702 446.43,713.52L441.17,731.48Q437.8,743 437.9,744.29Z M774,729.91Q773,729.72 771.5,728.48L771.5,728.48Q770,727.24 769.41,725.62L769.41,725.62Q768.81,724 769.3,721.5L769.3,721.5Q769.8,719 775.73,708.57L792.29,679.43Q798.22,669 800.27,664L802.32,659L801,657.98L785.66,665.91Q775,671.42 774,671.28L774,671.28Q773,671.14 771.93,670.07L771.93,670.07Q770.86,669 770.87,666.5L770.87,664L790.43,653.48Q801,647.8 804.5,646.72L804.5,646.72Q808,645.65 810,646.25L810,646.25Q812,646.85 813.11,647.93L813.11,647.93Q814.21,649 814.82,650.5L814.82,650.5Q815.43,652 814.82,655.5L814.82,655.5Q814.2,659 808.28,669.44L799.7,684.56Q793.78,695 789.79,703L785.8,711L786.4,711.1Q787,711.19 796.71,704.15L801.29,700.83Q811,693.78 816.5,690.8L816.5,690.8Q822,687.81 824.5,687.19L824.5,687.19Q827,686.57 829,686.71L829,686.71Q831,686.86 832.57,688.43L832.57,688.43Q834.14,690 834.14,692.5L834.14,692.5Q834.14,695 832.57,696.57L832.57,696.57Q831,698.14 827.5,698.47L827.5,698.47Q824,698.8 818,701.29L818,701.29Q812,703.78 807.85,706.39L807.85,706.39Q803.69,709 794.22,716.37L788.47,720.85Q779,728.22 777,729.16L777,729.16Q775,730.1 774,729.91Z M529,848.21L529.5,848Q530,847.79 533.66,836.36L546.13,797.43Q549.79,786 553.83,774.7L560.76,755.3Q564.8,744 569.12,732.81L577.47,711.19Q581.8,700 586.69,689.04L594.31,671.96Q599.2,661 599.6,658.84L600,656.68L594,660.23Q588,663.78 578.17,670.67L554.69,687.12Q544.86,694 543.05,705.86L537.38,743.14Q535.57,755 534.21,766.92L532.93,778.08Q531.57,790 530.68,801.97L529.4,819.03Q528.51,831 528.75,839.61Z M721.5,747.81Q718,747.19 716,745.85L716,745.85Q714,744.5 711.5,741.37L711.5,741.37Q709,738.25 707.79,733.62L707.79,733.62Q706.57,729 707.07,723.5L707.07,723.5Q707.57,718 709.18,712.5L709.18,712.5Q710.8,707 713.29,702L713.29,702Q715.78,697 718.78,692.5L718.78,692.5Q721.78,688 724.89,684.77L724.89,684.77Q728,681.54 733,678.68L733,678.68Q738,675.81 741.5,675.83L741.5,675.83Q745,675.86 746.58,677.43L746.58,677.43Q748.15,679 748.79,681L748.79,681Q749.43,683 748.35,688L748.35,688Q747.26,693 742.36,700.5L742.36,700.5Q737.46,708 732.73,712.73L732.73,712.73Q728,717.46 724,720.63L724,720.63Q720,723.81 719.9,726.41L719.9,726.41Q719.81,729 721.4,731.72L721.4,731.72Q723,734.44 724.5,735.32L724.5,735.32Q726,736.19 727.5,736.31L727.5,736.31Q729,736.43 732,735.32L732,735.32Q735,734.22 738.5,731.84L738.5,731.84Q742,729.46 749,721.66L749,721.66Q756,713.87 757,713.88L757,713.88Q758,713.89 758.56,714.44L758.56,714.44Q759.12,715 759.16,717.5L759.16,717.5Q759.19,720 754.82,726.5L754.82,726.5Q750.46,733 747.23,736.23L747.23,736.23Q744,739.46 740.5,741.84L740.5,741.84Q737,744.22 731,746.32L731,746.32Q725,748.43 721.5,747.81Z M859.1,695.71Q856,697.43 854.5,697.31L854.5,697.31Q853,697.19 851.5,696.32L851.5,696.32Q850,695.46 848.29,692.73L848.29,692.73Q846.57,690 846.57,688L846.57,688Q846.57,686 847.18,684.5L847.18,684.5Q847.79,683 849.24,681.5L849.24,681.5Q850.7,680 852.35,679.29L852.35,679.29Q854,678.57 856,678.57L856,678.57Q858,678.57 859.5,679.18L859.5,679.18Q861,679.79 862.71,682.39L862.71,682.39Q864.43,685 864.31,687.5L864.31,687.5Q864.19,690 863.2,692L863.2,692Q862.2,694 859.1,695.71Z M720.38,714L724.44,711Q728.5,708 732.86,702.5L732.86,702.5Q737.22,697 738.7,693L738.7,693Q740.19,689 739.59,687.44L739,685.88L737.5,685.73Q736,685.58 735,686.06L735,686.06Q734,686.55 729.89,691.77L729.89,691.77Q725.78,697 723.29,703L723.29,703Q720.8,709 720.59,711.5Z M618,723.44Q615,724.42 612.5,723.21L612.5,723.21Q610,722 608.91,720L608.91,720Q607.82,718 607.81,717L607.81,717Q607.81,716 609.27,713L609.27,713Q610.74,710 612.87,708.9L612.87,708.9Q615,707.81 616.5,707.69L616.5,707.69Q618,707.57 620.22,708.79L620.22,708.79Q622.44,710 623.43,713L623.43,713Q624.42,716 623.79,718L623.79,718Q623.15,720 622.08,721.23L622.08,721.23Q621,722.45 618,723.44Z M636,790.2L634.79,787.6Q633.57,785 633.57,781.5L633.57,781.5Q633.57,778 635.32,766.13L636.68,756.87Q638.43,745 638.5,739.5L638.5,739.5Q638.57,734 639.68,731L639.68,731Q640.79,728 643.39,726.29L643.39,726.29Q646,724.58 647.09,724.79L647.09,724.79Q648.19,725 649.19,726.5L649.19,726.5Q650.19,728 650.34,732L650.34,732Q650.49,736 649.75,742.83L649,749.66L654.39,739.33Q659.78,729 663.66,723L663.66,723Q667.54,717 672.27,712.87L672.27,712.87Q677,708.74 678.5,708.15L678.5,708.15Q680,707.57 683,707.71L683,707.71Q686,707.86 687.61,709.43L687.61,709.43Q689.21,711 689.85,713L689.85,713Q690.49,715 690.46,721L690.46,721Q690.43,727 689.47,732.5L689.47,732.5Q688.51,738 688.54,744L688.54,744Q688.58,750 690.29,752.02L692,754.05L694.5,753.31Q697,752.58 698.09,752.79L698.09,752.79Q699.18,753 699.8,754L699.8,754Q700.42,755 700.21,757.12L700.21,757.12Q700,759.24 698,761.85L698,761.85Q696,764.46 693,765.94L693,765.94Q690,767.43 687,767.31L687,767.31Q684,767.19 681.89,765.6L681.89,765.6Q679.79,764 678.15,759.5L678.15,759.5Q676.51,755 676.54,749L676.54,749Q676.57,743 677.96,735L677.96,735Q679.35,727 678.74,725L678.74,725Q678.13,723 677.06,722.48L676,721.96L671.89,726.48Q667.78,731 663.79,738L663.79,738Q659.8,745 656.3,753.5L656.3,753.5Q652.8,762 649.44,773.52L648.57,776.48Q645.21,788 643.11,789.6L643.11,789.6Q641,791.19 638.5,790.69Z M607,810.29Q605,810.43 603,809.35L603,809.35Q601,808.26 599.4,805.13L599.4,805.13Q597.81,802 597.16,798L597.16,798Q596.51,794 597.04,788L597.04,788Q597.57,782 600.06,770.26L603.36,754.74Q605.85,743 607.92,740.93L607.92,740.93Q610,738.86 612,738.72L612,738.72Q614,738.58 615.57,739.79L617.14,741L617.29,744Q617.43,747 615,756.5L615,756.5Q612.57,766 610.61,777.5L610.61,777.5Q608.65,789 609.26,792L609.88,795L615,797.82L615.21,799.91Q615.43,802 613.85,805L613.85,805Q612.26,808 610.63,809.07L610.63,809.07Q609,810.14 607,810.29Z"/></svg>`;
+  const header = document.querySelector('#cabecera');
+  header.innerHTML = `<div class="header-dock"><div class="brandbar wrap"><button class="brand-logo" id="logo-menu" aria-controls="nav-shell" aria-haspopup="dialog" aria-expanded="false" aria-label="${tr("Abrir menú de ANVINEZ")}" type="button">${sealSvg}<span class="seal-label">${tr("Explorar")} <span aria-hidden="true">↗</span></span></button><div class="brand-lockup"><a class="brand-name" href="index.html" aria-label="${tr("ANVINEZ, inicio")}">ANVINEZ</a><p class="tagline">${tr("más allá de lo visible")}</p></div><div class="header-actions">${i18n.selector(true)}<button class="header-trigger" type="button" aria-controls="nav-shell" aria-haspopup="dialog" aria-expanded="false" aria-label="${tr("Abrir menú")}"><i aria-hidden="true"></i><span>${tr("Menú")}</span></button></div></div></div>`;
+  const menuBtn=header.querySelector('#logo-menu'), menuTrigger=header.querySelector('.header-trigger');
+  const nav=document.createElement('dialog');nav.id='nav-shell';nav.className='gallery-drawer';nav.setAttribute('aria-labelledby','drawer-title');
+  const drawerSeal=sealSvg.replaceAll('seal-base-mask','drawer-base-mask').replaceAll('seal-sign-mask','drawer-sign-mask');
+  const currentTech=page==='tecnica'?params.get('id'):page==='obra'?obras.find(w=>w.id===params.get('id'))?.tecnicaId:null;
+  const navLink=(href,label,key)=>`<a class="drawer-link" href="${href}" ${page===key?'aria-current="page"':''}>${label}<span aria-hidden="true">↗</span></a>`;
+  nav.innerHTML=`<div class="drawer-frame"><div class="drawer-head"><div class="drawer-mark">${drawerSeal}<div class="drawer-lockup"><a class="drawer-name" href="index.html" aria-label="${tr("ANVINEZ, inicio")}">ANVINEZ</a><p class="drawer-tagline">${tr("más allá de lo visible")}</p></div></div><button class="drawer-close" type="button" aria-label="${tr("Cerrar menú")}" autofocus>×</button></div><nav class="drawer-scroll" aria-label="${tr("Navegación principal")}"><h2 id="drawer-title" class="visually-hidden">${tr("Menú")}</h2><div class="drawer-main">${navLink('index.html',tr("Inicio"),'inicio')}${navLink('fragmentos.html',tr("Fragmentos del artista"),'fragmentos')}</div><div class="drawer-section"><div class="drawer-section-head"><h3>${tr("Galería")}</h3></div><div class="drawer-techniques">${ordered(tecnicas).map(t=>`<div class="drawer-tech"><div class="drawer-tech-row"><a href="${techHref(t.id)}" ${currentTech===t.id?'aria-current="page"':''}>${esc(t.nombre)}<span aria-hidden="true">↗</span></a></div></div>`).join('')}</div></div><div class="drawer-language">${i18n.selector()}</div><div class="drawer-contact">${navLink('contacto.html',tr("Contacto"),'contacto')}</div></nav></div>`;
+  document.body.append(nav);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function paintSeal(element){if(reduced.matches)return;element.classList.remove('is-inking');void element.offsetWidth;element.classList.add('is-inking');}
+  if(page==='inicio'){paintSeal(menuBtn);window.addEventListener('pageshow',e=>{if(e.persisted)paintSeal(menuBtn);});}
+  let lastMenuButton=menuBtn, closeTimer, closing=false;
+  function setExpanded(open){for(const button of [menuBtn,menuTrigger])button.setAttribute('aria-expanded',String(open));header.classList.toggle('menu-open',open);}
+  function openMenu(trigger){if(nav.open)return;lastMenuButton=trigger;closing=false;nav.classList.remove('is-closing');setExpanded(true);nav.showModal();nav.querySelector('.drawer-scroll').scrollTop=0;}
+  function closeMenu(immediate=false){if(!nav.open||closing&&!immediate)return;clearTimeout(closeTimer);closing=true;nav.classList.add('is-closing');setExpanded(false);if(immediate||reduced.matches)nav.close();else closeTimer=setTimeout(()=>{if(nav.open)nav.close();},320);}
+  nav.addEventListener('close',()=>{clearTimeout(closeTimer);closing=false;nav.classList.remove('is-closing');setExpanded(false);if(lastMenuButton?.isConnected)lastMenuButton.focus({preventScroll:true});});
+  for(const button of [menuBtn,menuTrigger])button.addEventListener('click',()=>openMenu(button));
+  nav.querySelector('.drawer-close').addEventListener('click',()=>closeMenu());
+  nav.addEventListener('cancel',e=>{e.preventDefault();closeMenu();});
+  nav.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeMenu();}});
+  nav.addEventListener('click',e=>{if(e.target===nav){const r=nav.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeMenu();}else if(e.target.closest('a'))closeMenu(true);});
+  document.addEventListener('click',e=>{const trigger=e.target.closest('[data-open-menu]');if(trigger)openMenu(trigger);});
+  // La cabecera completa se reduce; el espacio inicial permanece estable.
+  function updateHeader(){const full=header.offsetHeight;const small=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-small'))||86;const progress=Math.min(1,Math.max(0,window.scrollY/Math.max(1,full-small)));header.style.setProperty('--header-progress',progress.toFixed(3));header.classList.toggle('is-compact',progress>.82);}
+  let frame=0;function scheduleHeader(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;updateHeader();});}updateHeader();window.addEventListener('scroll',scheduleHeader,{passive:true});window.addEventListener('resize',scheduleHeader,{passive:true});
+  document.querySelector('#pie').innerHTML=`<div class="site-footer wrap"><div class="footer-mark"><strong>ANVINEZ</strong><span>${tr("más allá de lo visible")}</span></div><div class="footer-links"><a href="index.html">${tr("Inicio")}</a><a href="fragmentos.html">${tr("Fragmentos del artista")}</a><a href="contacto.html">${tr("Contacto")}</a></div><span>© ${new Date().getFullYear()} ANVINEZ</span></div>`;
+  function card(w,{preview=false,eager=false}={}) {
+    const ratio=Number(w.proporcion)>0?Number(w.proporcion):1;
+    return `<a class="work" href="${preview?techHref(w.tecnicaId):workHref(w.id)}" ${preview?'':`data-open-work="${esc(w.id)}"`} aria-label="${esc(preview?tr('Explorar')+' '+tech(w.tecnicaId).nombre+' — '+w.titulo:tr('Ver obra:')+' '+w.titulo)}" style="--art-ratio:${ratio}"><div class="work-plate"><div class="work-image">${pic(w,eager,preview)}</div><div class="work-caption"><strong>${esc(w.titulo)}</strong><span aria-hidden="true">↗</span></div>${w.dimensiones||w.anio||w.estado?`<p class="work-meta">${esc([w.dimensiones,w.anio,w.estado].filter(Boolean).join(' · '))}</p>`:''}</div></a>`;
   }
-
-  function cardMarkup(work, i) {
-    const badge = `<span class="work-status ${work.sold ? 'is-sold' : ''}">${work.sold ? 'Vendida' : 'Disponible'}</span>`;
-    const photo = `<img src="${work.image}" alt="${work.alt}" loading="lazy" decoding="async">`;
-    const price = cardPrice(work);
-    const opening = `<button type="button" class="work-card reveal ${work.sold ? 'work-card--sold' : ''}" data-work="${work.id}" data-sold="${work.sold}" aria-label="Ver ficha de ${work.title}">`;
-    if (theme === 'manifesto') {
-      return `${opening}<span class="work-card__number">AN/${String(i+1).padStart(2,'0')}</span>
-        <span class="work-card__image">${photo}<span class="work-card__flash">VER OBRA ↗</span></span>
-        <span class="work-card__details"><span><strong>${work.title}</strong><small>${work.kind} · ${work.sold ? 'Vendida' : 'Disponible'}</small></span><span class="work-card__arrow">↗</span></span>${price}</button>`;
-    }
-    if (theme === 'nocturno') {
-      return `${opening}<span class="work-card__image">${photo}</span>
-        <span class="work-card__details"><span><small>OBRA ${String(i+1).padStart(2,'0')} / ${work.sold ? 'VENDIDA' : 'DISPONIBLE'}</small><strong>${work.title}</strong></span><span class="work-card__arrow">↗</span></span>${price}</button>`;
-    }
-    if (theme === 'atelier') {
-      return `${opening}<span class="work-card__image">${photo}</span>
-        <span class="work-card__details"><span><small>ANV — ${String(i+1).padStart(2,'0')}</small><strong>${work.title}</strong></span>${badge}</span>${price}</button>`;
-    }
-    return `${opening}<span class="work-card__image">${photo}<span class="work-card__discover">VER OBRA ↗</span></span>
-      <span class="work-card__details"><span><small>OBRA ${String(i+1).padStart(2,'0')} / ${work.kind}</small><strong>${work.title}</strong></span>${badge}</span>${price}</button>`;
+  // La selección del inicio es independiente del orden en la galería.
+  // El futuro panel guardará mostrarInicio y ordenInicio para cada obra.
+  const homeOrdered = arr => [...arr].sort((a,b)=>(a.ordenInicio??a.orden??0)-(b.ordenInicio??b.orden??0));
+  function home(){
+    const active=ordered(tecnicas);
+    const sections=active.map(t=>({t,sample:homeOrdered(obras.filter(w=>w.tecnicaId===t.id&&w.mostrarInicio===true)).slice(0,2)})).filter(({sample})=>sample.length);
+    main.innerHTML=`<section class="home-intro" aria-labelledby="home-title">
+      <div class="home-intro-copy"><h1 id="home-title">${tr("Galería de obras")}</h1><p>${esc(ajustes.subtitulo??tr('Distintas formas de mirar, distintas formas de expresar.'))}</p></div>
+      ${active.length?`<nav class="home-tech-links" aria-label="${tr("Explorar por técnica")}">${active.slice(0,4).map(t=>`<a href="${techHref(t.id)}">${esc(t.nombre)}<span aria-hidden="true">↗</span></a>`).join('')}${active.length>4?`<button type="button" data-open-menu>${tr("Ver todas")} <span aria-hidden="true">↗</span></button>`:''}</nav>`:''}
+    </section>
+    <section class="home-catalogue" id="galeria" aria-label="${tr("Selección de obras")}">${sections.map(({t,sample})=>`<section class="tech-overview"><div class="section-head"><h2><a href="${techHref(t.id)}">${esc(t.nombre)}</a></h2><a class="text-link" href="${techHref(t.id)}">${tr("Ver apartado")} <span aria-hidden="true">↗</span></a></div><div class="preview-grid">${sample.map(w=>card(w,{preview:true})).join('')}</div></section>`).join('')}</section>
+    <section class="home-end"><div><h2>${tr("Fragmentos del artista")}</h2><p>${tr("Una pintura puede decir mucho sin necesidad de palabras.")}</p></div><a class="text-link" href="fragmentos.html">${tr("Descubrir ↗")}</a></section>
+    <section class="home-newsletter" aria-labelledby="newsletter-title"><div><h2 id="newsletter-title">${tr("Nuevas obras")}</h2><p>${tr("Recibe las novedades de la galería en tu correo.")}</p></div><form id="newsletter-preview"><label class="visually-hidden" for="newsletter-email">${tr("Correo electrónico")}</label><div class="newsletter-fields"><input id="newsletter-email" type="email" autocomplete="email" placeholder="${tr("Tu correo electrónico")}" required maxlength="254"><button class="action" type="submit">${tr("Suscribirme")}</button></div><p class="newsletter-note" role="status"></p></form></section>`;
+    if(ajustes.mostrarNewsletter==='no'){main.querySelector('.home-newsletter')?.remove();return;}main.querySelector('#newsletter-preview').addEventListener('submit',e=>{e.preventDefault();e.currentTarget.querySelector('[role=status]').textContent=tr("Las suscripciones estarán disponibles próximamente.");});
   }
-
-  function observeCards() {
-    const cards = document.querySelectorAll('.reveal:not(.is-visible)');
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      cards.forEach(card => card.classList.add('is-visible'));
-      return;
-    }
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: .04, rootMargin: '60px 0px 60px 0px' });
-    cards.forEach(card => observer.observe(card));
+  function collectionHeading(c,list){const cover=list.find(w=>w.id===c.portadaId&&w.coleccionId===c.id);return `<div class="collection-heading ${cover?'with-cover':''}"><div><h2>${esc(c.nombre)}</h2>${c.descripcion?`<p class="collection-description">${esc(c.descripcion)}</p>`:''}</div>${cover?`<a class="collection-cover" href="${workHref(cover.id)}" data-open-work="${esc(cover.id)}" aria-label="${esc(tr('Ver obra:')+' '+cover.titulo)}">${pic(cover)}</a>`:''}</div>`;}
+  function technique(){
+    const t=tech(params.get('id'));if(!t){main.innerHTML=head(tr("Apartado no encontrado"),'Galería')+`<a class="text-link" href="index.html">${tr("Volver al inicio")}</a>`;return;}
+    document.title=`${t.nombre} — ANVINEZ`;
+    const list=ordered(obras.filter(w=>w.tecnicaId===t.id));const groups=ordered(colecciones.filter(c=>c.tecnicaId===t.id&&list.some(w=>w.coleccionId===c.id)));const loose=list.filter(w=>!groups.some(c=>c.id===w.coleccionId));
+    main.innerHTML=crumbs(esc(t.nombre))+head(t.nombre,'Galería / Pintura')+(groups.length?`<nav class="collection-index" aria-label="${tr("Índice de colecciones")}"><span class="eyebrow">${tr("Colecciones")}</span>${groups.map(c=>`<a href="#coleccion-${esc(c.id)}">${esc(c.nombre)}</a>`).join('')}</nav>`:'')+groups.map(c=>`<section class="collection" id="coleccion-${esc(c.id)}">${collectionHeading(c,list)}<div class="art-grid layout-${['clasica','editorial','exposicion','compacta'].includes(c.layout)?c.layout:'clasica'}">${list.filter(w=>w.coleccionId===c.id).map(w=>card(w)).join('')}</div></section>`).join('')+(loose.length?`<section class="loose">${groups.length?`<h2>${tr("Obras sueltas")}</h2>`:''}<div class="art-grid">${loose.map(w=>card(w)).join('')}</div></section>`:'')+(!list.length?`<p class="empty-section">${tr("Sin obras en esta selección.")}</p>`:'');
   }
-
-  if (gallery) {
-    gallery.innerHTML = artworks.map(cardMarkup).join('');
-    observeCards();
+  const photoInfo = d => typeof d==='string'?{src:d}:d||{};
+  // Fase 6: una sola ficha para el modal y el enlace permanente.
+  const hasValue = value => value !== undefined && value !== null && String(value).trim() !== '';
+  function neighbours(w){
+    const list=ordered(obras.filter(item=>item.tecnicaId===w.tecnicaId));
+    const i=list.findIndex(item=>item.id===w.id);
+    return [list[i-1],list[i+1]];
   }
-  document.querySelectorAll('[data-artwork-count]').forEach(el => {
-    el.textContent = String(artworks.length).padStart(2, '0');
-  });
-
-  // Filtros combinables: disponibilidad + tipo de obra.
-  const filters = document.querySelector('.filters');
-  if (gallery && filters) {
-    const tools = document.createElement('div');
-    tools.className = 'discovery-tools';
-    tools.innerHTML = `
-      <label class="discovery-tools__select">TIPO DE OBRA
-        <select id="type-filter" aria-label="Filtrar por tipo de obra">
-          <option value="Todas">Todos los tipos</option>
-          <option value="Retratos">Retratos</option>
-          <option value="Figuras">Figuras</option>
-          <option value="Objetos">Objetos</option>
-        </select>
-      </label>
-      <button type="button" class="discovery-tools__button" data-toggle-quiz>✳ Encuentra tu obra</button>
-      <button type="button" class="discovery-tools__button discovery-tools__button--outline" data-request-custom>Solicitar un encargo ↗</button>
-    `;
-    filters.insertAdjacentElement('afterend', tools);
-
-    const quiz = document.createElement('section');
-    quiz.className = 'quiz-panel';
-    quiz.id = 'quiz-panel';
-    quiz.hidden = true;
-    quiz.setAttribute('aria-label', 'Descubre qué obras encajan con tus gustos');
-    quiz.innerHTML = `
-      <div class="quiz-panel__heading"><span>ANVINEZ / DESCUBRE TU OBRA</span><button type="button" data-close-quiz aria-label="Cerrar cuestionario">×</button></div>
-      <h3>¿Qué obra conecta <em>contigo?</em></h3>
-      <p>Responde tres preguntas y descubre dos pinturas que pueden gustarte.</p>
-      <form id="art-quiz">
-        <fieldset><legend>01 / ¿Qué te atrae más?</legend><div class="quiz-options">
-          <label><input type="radio" name="motivo" value="figura" required> Personas y figuras</label>
-          <label><input type="radio" name="motivo" value="objeto"> Objetos cotidianos</label>
-        </div></fieldset>
-        <fieldset><legend>02 / ¿Qué colores prefieres?</legend><div class="quiz-options">
-          <label><input type="radio" name="color" value="vibrante" required> Colores intensos</label>
-          <label><input type="radio" name="color" value="suave"> Tonos más suaves</label>
-        </div></fieldset>
-        <fieldset><legend>03 / ¿Qué sensación buscas?</legend><div class="quiz-options">
-          <label><input type="radio" name="emocion" value="dinamico" required> Energía y movimiento</label>
-          <label><input type="radio" name="emocion" value="sereno"> Calma y contemplación</label>
-        </div></fieldset>
-        <button type="submit" class="quiz-panel__submit">VER MIS OBRAS ↗</button>
-      </form>
-      <div class="quiz-results" id="quiz-results" role="status" aria-live="polite" hidden></div>
-      <small>Recomendaciones de ejemplo · Las etiquetas deberán confirmarse con ANVINEZ.</small>
-    `;
-    tools.insertAdjacentElement('afterend', quiz);
-    tools.querySelector('[data-toggle-quiz]').setAttribute('aria-controls', 'quiz-panel');
-    tools.querySelector('[data-toggle-quiz]').setAttribute('aria-expanded', 'false');
-
-    function updateGalleryFilter() {
-      const active = document.querySelector('[data-filter].is-active')?.dataset.filter || 'Todas';
-      const type = document.getElementById('type-filter').value;
-      let visible = 0;
-      document.querySelectorAll('.work-card').forEach(card => {
-        const work = artworks.find(w => w.id === card.dataset.work);
-        const matchesStatus = active === 'Todas' || (active === 'Vendidas' ? work.sold : !work.sold);
-        const matchesType = type === 'Todas' || work.type === type;
-        card.hidden = !(matchesStatus && matchesType);
-        if (!card.hidden) { visible++; card.classList.add('is-visible'); }
-      });
-      let empty = document.getElementById('gallery-empty');
-      if (!empty) {
-        empty = document.createElement('p');
-        empty.id = 'gallery-empty';
-        empty.className = 'gallery-empty';
-        gallery.insertAdjacentElement('afterend', empty);
-      }
-      empty.textContent = visible ? '' : 'No hay obras con estos filtros. Prueba otra selección.';
-      empty.hidden = visible > 0;
-    }
-    filters.querySelectorAll('[data-filter]').forEach(button => {
-      button.addEventListener('click', () => {
-        filters.querySelectorAll('[data-filter]').forEach(btn => {
-          const active = btn === button;
-          btn.classList.toggle('is-active', active);
-          btn.setAttribute('aria-pressed', String(active));
-        });
-        updateGalleryFilter();
-      });
-    });
-    tools.querySelector('#type-filter').addEventListener('change', updateGalleryFilter);
-
-    const quizToggle = tools.querySelector('[data-toggle-quiz]');
-    function toggleQuiz(open) {
-      quiz.hidden = !open;
-      quizToggle.setAttribute('aria-expanded', String(open));
-      if (open) { quiz.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      else quizToggle.focus();
-    }
-    quizToggle.addEventListener('click', () => toggleQuiz(quiz.hidden));
-    quiz.querySelector('[data-close-quiz]').addEventListener('click', () => toggleQuiz(false));
-    quiz.querySelector('#art-quiz').addEventListener('submit', event => {
-      event.preventDefault();
-      const values = [...new FormData(event.currentTarget).values()];
-      const recommendations = artworks.filter(work => !work.sold).map(work => ({
-        work, score: values.filter(value => work.profile.includes(value)).length
-      })).sort((a, b) => b.score - a.score).slice(0, 2);
-      const results = quiz.querySelector('#quiz-results');
-      results.innerHTML = '<h4>Estas obras pueden interesarte</h4>' + recommendations.map(({work}) => `
-        <button type="button" data-work="${work.id}" class="quiz-result" aria-label="Ver obra ${work.title}">
-          <img src="${work.image}" alt="${work.alt}" loading="lazy">
-          <span><b>${work.title}</b><small>VER OBRA ↗</small></span>
-        </button>
-      `).join('');
-      results.hidden = false;
-      results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
+  function workNavigation(w,modal){
+    const [prev,next]=neighbours(w);
+    if(!prev&&!next)return '';
+    const link=(item,back)=>item?`<a href="${workHref(item.id)}" ${modal?`data-step-work="${esc(item.id)}"`:''} class="detail-neighbour ${back?'previous':'next'}"><span class="neighbour-arrow" aria-hidden="true">${back?'←':'→'}</span><span><small>${back?tr("Anterior"):tr("Siguiente")}</small><strong>${esc(item.titulo)}</strong></span></a>`:`<span aria-hidden="true"></span>`;
+    return `<nav class="detail-navigation" aria-label="${tr("Otras obras de la misma técnica")}">${link(prev,true)}${link(next,false)}</nav>`;
   }
-
-  // =============================================================
-  // EXPERIENCIA ANVINEZ — sala inmersiva, móvil primero.
-  // Una forma de presentar el arte sin imponer un discurso al artista.
-  // No requiere servicios externos ni modifica index.html.
-  // =============================================================
-  if (gallery) {
-    const palette = {
-      'respect-kids': '#c88883',
-      'game-over': '#ae725e',
-      'estrella': '#b5854a',
-      'retrato-azul': '#417ea3',
-      'reposo': '#67916c'
-    };
-    const gallerySection = gallery.closest('.gallery-section');
-    const invite = document.createElement('section');
-    invite.className = 'immersive-invite';
-    invite.setAttribute('aria-labelledby', 'immersive-invite-title');
-    invite.innerHTML = `
-      <div class="immersive-invite__content">
-        <p class="immersive-invite__eyebrow"><span class="immersive-invite__spark">✳</span> ANVINEZ / EXPERIENCIA DIGITAL</p>
-        <h2 id="immersive-invite-title">El arte, <em>sin distancia.</em></h2>
-        <p class="immersive-invite__desc">Una pequeña exposición para recorrer obra a obra. En pantalla completa, a tu ritmo.</p>
-        <div class="immersive-invite__actions">
-          <button type="button" class="immersive-invite__cta" data-open-expo>ENTRAR EN LA EXPOSICIÓN <span aria-hidden="true">↗</span></button>
-          <button type="button" class="immersive-invite__quiet" data-expo-surprise>OBRA SORPRESA ✳</button>
-        </div>
-        <p class="immersive-invite__hint">EN MÓVIL · DESLIZA PARA PASAR DE OBRA</p>
-      </div>
-      <div class="immersive-invite__visual" aria-hidden="true">
-        <img class="immersive-invite__art immersive-invite__art--first" src="assets/retrato-azul.webp" alt="" loading="lazy" decoding="async">
-        <img class="immersive-invite__art immersive-invite__art--second" src="assets/game-over.webp" alt="" loading="lazy" decoding="async">
-        <span class="immersive-invite__number">01 / 05</span>
-      </div>
-    `;
-    gallerySection?.insertAdjacentElement('beforebegin', invite);
-
-    expoDialog = document.createElement('dialog');
-    expoDialog.id = 'expo-dialog';
-    expoDialog.className = 'expo-dialog';
-    expoDialog.setAttribute('aria-label', 'Exposición digital ANVINEZ');
-    expoDialog.innerHTML = `
-      <div class="expo-shell">
-        <div class="expo-ambient" aria-hidden="true"></div>
-        <header class="expo-header">
-          <span class="expo-brand">ANVINEZ<span class="expo-brand__symbol">✳</span></span>
-          <span class="expo-header__label">SALA DIGITAL / <span data-expo-current>01</span> DE <span data-expo-total>05</span></span>
-          <button type="button" class="expo-exit" data-expo-exit aria-label="Salir de la exposición">SALIR <span aria-hidden="true">×</span></button>
-        </header>
-        <div class="expo-stage" aria-label="Obra de la exposición">
-          <button type="button" class="expo-arrow expo-arrow--previous" data-expo-prev aria-label="Obra anterior">←</button>
-          <figure class="expo-art">
-            <img class="expo-art__image" data-expo-image alt="">
-            <figcaption class="expo-art__hint">DESLIZA PARA CAMBIAR DE OBRA <span aria-hidden="true">↔</span></figcaption>
+  function detail(w,modal){
+    const fields=[['Colección',coll(w.coleccionId)?.nombre],['Técnica',tech(w.tecnicaId)?.nombre],['Dimensiones',w.dimensiones],['Soporte',w.soporte],['Año',w.anio]].filter(([,v])=>hasValue(v));
+    const saleFields=[['Estado',w.estado]].filter(([,v])=>hasValue(v));
+    const money=v=>new Intl.NumberFormat(({es:'es-ES',en:'en-GB',de:'de-DE',fr:'fr-FR'})[i18n.lang],{style:'currency',currency:'EUR'}).format(Number(v));
+    const normal=hasValue(w.precioNormal)&&Number.isFinite(Number(w.precioNormal)), discount=hasValue(w.precioDescuento)&&Number.isFinite(Number(w.precioDescuento));
+    const price=normal&&discount&&Number(w.precioDescuento)<Number(w.precioNormal)?`<del>${money(w.precioNormal)}</del> <strong>${money(w.precioDescuento)}</strong>`:normal?money(w.precioNormal):discount?money(w.precioDescuento):esc(w.precio);
+    if(price&&ajustes.mostrarPrecios!=='no')saleFields.push(['Precio',price]);
+    const tag=modal?'h2':'h1', titleId=modal?'titulo-ficha':'titulo-obra';
+    const photos=(w.detalles||[]).map((d,i)=>({photo:photoInfo(d),i})).filter(({photo})=>photo.src);
+    return `${modal?`<div class="detail-toolbar"><button class="detail-close" type="button" data-close aria-label="${tr("Cerrar ficha")}"><span class="detail-back-label">${tr("Volver a la galería")}</span><span class="detail-close-icon" aria-hidden="true">×</span></button></div>`:''}
+      <article class="detail-layout ${modal?'':'detail-page'}" aria-labelledby="${titleId}">
+        <div class="detail-image-panel">
+          <figure class="detail-main-photo">
+            <button type="button" class="detail-enlarge" data-zoom="${esc(w.id)}" aria-label="${tr('Ampliar')} ${esc(w.titulo)}">${pic(w,true)}<span class="detail-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg> ${tr("Ampliar imagen")}</span></button>
+            ${hasValue(w.pieImagen)?`<figcaption class="main-photo-note">${esc(w.pieImagen)}</figcaption>`:''}
           </figure>
-          <button type="button" class="expo-arrow expo-arrow--next" data-expo-next aria-label="Obra siguiente">→</button>
         </div>
-        <footer class="expo-footer">
-          <div class="expo-footer__heading">
-            <div class="expo-footer__meta"><span>ANVINEZ / OBRA</span><span data-expo-state></span></div>
-            <h2 data-expo-title></h2>
-            <p data-expo-description></p>
+        <div class="detail-info">
+          <${tag} id="${titleId}" tabindex="-1">${esc(w.titulo)}</${tag}>
+          ${hasValue(w.descripcion)?`<p class="detail-description">${esc(w.descripcion)}</p>`:''}
+          ${fields.length?`<section class="technical" aria-labelledby="${titleId}-tecnica"><h3 class="technical-label" id="${titleId}-tecnica">${tr("Ficha técnica")}</h3><dl>${fields.map(([k,v])=>`<div><dt>${tr(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`:''}
+          ${saleFields.length?`<dl class="detail-sale">${saleFields.map(([k,v])=>`<div><dt>${tr(k)}</dt><dd>${k==='Precio'?v:esc(v)}</dd></div>`).join('')}</dl>`:''}
+          <div class="detail-actions">
+            <button class="action" type="button" data-interest="${esc(w.id)}">${tr("Me interesa esta obra")} <span aria-hidden="true">↗</span></button>
+            <div class="share-row"><button type="button" data-share="${esc(w.id)}">${tr("Compartir")} <span aria-hidden="true">↗</span></button><button type="button" data-copy="${esc(w.id)}">${tr("Copiar enlace")}</button>${modal?`<a href="${workHref(w.id)}">${tr("Abrir página")}</a>`:''}</div>
+            <p class="share-status" role="status" aria-live="polite"></p>
           </div>
-          <div class="expo-footer__actions">
-            <button type="button" class="expo-detail" data-expo-detail>VER FICHA ↗</button>
-            <button type="button" class="expo-random" data-expo-random aria-label="Mostrar una obra aleatoria">✳ SORPRÉNDEME</button>
-          </div>
-          <div class="expo-progress" aria-hidden="true"><span data-expo-progress></span></div>
-        </footer>
-      </div>
-    `;
-    document.body.append(expoDialog);
-
-    let currentIndex = 0;
-    const twoDigits = num => String(num).padStart(2, '0');
-    const expoImage = expoDialog.querySelector('[data-expo-image]');
-    const expoStage = expoDialog.querySelector('.expo-stage');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    function updateExhibit(index) {
-      currentIndex = (index + artworks.length) % artworks.length;
-      const work = artworks[currentIndex];
-      expoDialog.style.setProperty('--expo-accent', palette[work.id] || '#c08f6a');
-      expoDialog.style.setProperty('--expo-art-url', `url("${work.image}")`);
-      expoImage.src = work.image;
-      expoImage.alt = work.alt;
-      expoDialog.querySelector('[data-expo-title]').textContent = work.title;
-      expoDialog.querySelector('[data-expo-description]').textContent = work.description;
-      expoDialog.querySelector('[data-expo-state]').textContent = work.sold ? 'VENDIDA' : 'DISPONIBLE';
-      expoDialog.querySelector('[data-expo-current]').textContent = twoDigits(currentIndex + 1);
-      expoDialog.querySelector('[data-expo-total]').textContent = twoDigits(artworks.length);
-      expoDialog.querySelector('[data-expo-progress]').style.width = `${100 * (currentIndex + 1) / artworks.length}%`;
-      expoDialog.querySelector('.expo-art').classList.remove('expo-art--enter');
-      // Respetar las preferencias de reducción de movimiento.
-      if (!reducedMotion.matches) {
-        void expoDialog.querySelector('.expo-art').offsetWidth;
-        expoDialog.querySelector('.expo-art').classList.add('expo-art--enter');
-      }
-      // Precarga ligera del siguiente cuadro para que el deslizamiento sea rápido.
-      const preload = new Image();
-      preload.src = artworks[(currentIndex + 1) % artworks.length].image;
-    }
-
-    function openExhibit(index = 0) {
-      if (modalOpen()) return;
-      updateExhibit(index);
-      show(expoDialog);
-    }
-
-    document.querySelectorAll('[data-open-expo]').forEach(button => button.addEventListener('click', () => openExhibit(0)));
-    document.querySelectorAll('[data-expo-surprise]').forEach(button => button.addEventListener('click', () => openExhibit(Math.floor(Math.random() * artworks.length))));
-    expoDialog.querySelector('[data-expo-exit]').addEventListener('click', () => close(expoDialog));
-    expoDialog.querySelector('[data-expo-prev]').addEventListener('click', () => updateExhibit(currentIndex - 1));
-    expoDialog.querySelector('[data-expo-next]').addEventListener('click', () => updateExhibit(currentIndex + 1));
-    expoDialog.querySelector('[data-expo-random]').addEventListener('click', () => {
-      const offset = artworks.length > 1 ? 1 + Math.floor(Math.random() * (artworks.length - 1)) : 0;
-      updateExhibit(currentIndex + offset);
-    });
-    expoDialog.querySelector('[data-expo-detail]').addEventListener('click', () => {
-      const originalReturnFocus = returnFocus;
-      const workId = artworks[currentIndex].id;
-      close(expoDialog);
-      openArtwork(workId);
-      returnFocus = originalReturnFocus;
-    });
-    let touchOrigin = null;
-    expoStage.addEventListener('touchstart', event => {
-      if (event.touches.length !== 1) return;
-      touchOrigin = { x: event.touches[0].clientX, y: event.touches[0].clientY };
-    }, { passive: true });
-    expoStage.addEventListener('touchend', event => {
-      if (!touchOrigin || event.changedTouches.length !== 1) return;
-      const deltaX = event.changedTouches[0].clientX - touchOrigin.x;
-      const deltaY = event.changedTouches[0].clientY - touchOrigin.y;
-      touchOrigin = null;
-      if (Math.abs(deltaX) > 48 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3) {
-        updateExhibit(currentIndex + (deltaX < 0 ? 1 : -1));
-      }
-    }, { passive: true });
-    document.addEventListener('keydown', event => {
-      if (!expoDialog.open) return;
-      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-        event.preventDefault();
-        updateExhibit(currentIndex + (event.key === 'ArrowRight' ? 1 : -1));
-      }
-    });
+        </div>
+        ${photos.length?`<section class="detail-extra" aria-labelledby="${titleId}-fotos"><h3 id="${titleId}-fotos">${tr("Más allá de lo visible")}</h3><div class="detail-thumbs">${photos.map(({photo,i})=>`<figure><button type="button" data-detail-photo="${esc(w.id)}" data-photo-index="${i}" aria-label="${tr('Ampliar')} ${esc(photo.titulo||tr('Detalle')+' '+(i+1))}"><img src="${esc(photo.src)}" alt="${esc(photo.alt||photo.titulo||tr('Detalle')+' '+(i+1))}" loading="lazy"></button>${hasValue(photo.titulo)||hasValue(photo.texto)?`<figcaption>${hasValue(photo.titulo)?`<strong>${esc(photo.titulo)}</strong>`:''}${hasValue(photo.texto)?`<span>${esc(photo.texto)}</span>`:''}</figcaption>`:''}</figure>`).join('')}</div></section>`:''}
+        ${workNavigation(w,modal)}
+      </article>`;
   }
-
-  const modalOpen = () => (workDialog && workDialog.open) || (contactDialog && contactDialog.open) || Boolean(expoDialog?.open);
-  function show(dialog, preserveReturnFocus = false) {
-    if (!dialog || dialog.open) return;
-    if (!modalOpen() && !preserveReturnFocus) returnFocus = document.activeElement;
-    dialog.showModal();
-    document.body.classList.add('dialog-open');
+  function contactLinks(){const email=String(ajustes.correo||'').trim();let instagram='';try{const u=new URL(ajustes.instagram);if(u.protocol==='https:'&&['instagram.com','www.instagram.com'].includes(u.hostname)&&!u.username&&!u.password)instagram=u.href;}catch{}const links=[/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?`<a class="text-link" href="mailto:${esc(encodeURIComponent(email))}">${esc(email)} ↗</a>`:'',instagram?`<a class="text-link" href="${esc(instagram)}" target="_blank" rel="noopener noreferrer">Instagram ↗</a>`:''].filter(Boolean);return links.length?`<div class="public-contact-links">${links.join('')}</div>`:'';}
+  function artwork(){const w=obras.find(x=>x.id===params.get('id'));if(!w){main.innerHTML=head(tr("Obra no encontrada"),'Galería')+`<a class="text-link" href="index.html">${tr("Volver a la galería")}</a>`;return;}document.title=`${w.titulo} — ANVINEZ`;main.innerHTML=crumbs(`<a href="${techHref(w.tecnicaId)}">${esc(tech(w.tecnicaId)?.nombre)}</a> / ${esc(w.titulo)}`)+detail(w,false);}
+  if(page==='inicio')home();else if(page==='tecnica')technique();else if(page==='obra')artwork();else if(page==='fragmentos')main.innerHTML=`<section class="artist-fragments"><h1>${tr("Fragmentos del artista")}</h1><p class="artist-motto">${tr("más allá de lo visible")}</p><div class="artist-divider" aria-hidden="true"></div><div class="artist-prose">${String(ajustes.fragmentos??[tr("Una pintura puede decir mucho sin necesidad de palabras. El color, la materia y el trazo son otras formas de mirar lo que nos rodea."),tr("ANVINEZ es un espacio dedicado a la pintura, en el que conviven diferentes técnicas y maneras de representar lo visible. Cada obra invita a detenerse, acercarse y descubrir aquello que una primera mirada puede pasar por alto.")].join('\n\n')).split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}<a class="text-link" href="index.html">${tr("Explorar la galería")} <span aria-hidden="true">↗</span></a></div></section>`;else if(page==='contacto')main.innerHTML=head(tr("Contacto"),'ANVINEZ')+`<section class="plain-content"><h2>${tr("Hablemos de arte.")}</h2><p>${tr("Para consultar una obra o realizar una consulta general.")}</p><button class="action" type="button" data-interest="">${tr("Abrir formulario ↗")}</button>${contactLinks()||`<p class="pending">${tr("Correo e Instagram pendientes de confirmar.")}</p>`}</section>`;
+  // Ajusta la anchura del pie de obra a la fotografía, incluso si se añade una imagen nueva.
+  for(const image of main.querySelectorAll('.work-plate .work-image img')){
+    const syncRatio=()=>{if(image.naturalWidth&&image.naturalHeight)image.closest('.work').style.setProperty('--art-ratio',image.naturalWidth/image.naturalHeight);};
+    if(image.complete)syncRatio();else image.addEventListener('load',syncRatio,{once:true});
   }
-  function close(dialog) { if (dialog && dialog.open) dialog.close(); }
-
-  function showInquiry(work) {
-    const form = document.getElementById('inquiry-form');
-    if (!form) return;
-    form.reset();
-    form.querySelector('[name="work_id"]').value = work ? work.id : '';
-    document.getElementById('inquiry-work').textContent = work ? `Consulta por «${work.title}»` : 'Consulta general';
-    const status = document.getElementById('form-status');
-    status.hidden = true;
-    status.textContent = '';
-    const switchingDialog = Boolean(workDialog?.open || expoDialog?.open);
-    if (workDialog?.open) close(workDialog);
-    if (expoDialog?.open) close(expoDialog);
-    show(contactDialog, switchingDialog);
+  function openDetail(w){ficha.innerHTML=detail(w,true);if(!ficha.open)ficha.showModal();ficha.scrollTop=0;ficha.querySelector("#titulo-ficha").focus({preventScroll:true});}
+  function openInquiry(w){consulta.innerHTML=`<div class="contact-inner">${closeButton(tr("Cerrar consulta"))}<h2 id="titulo-consulta">${tr('Hablemos de arte.')}</h2><p class="quiet">${w?`${tr('Consulta por')} «${esc(w.titulo)}»`:tr("Consulta general")}</p><form><input type="hidden" name="obra_id" value="${esc(w?.id)}"><div class="form-grid"><label>${tr("Nombre")}<input name="nombre" autocomplete="given-name" required maxlength="80"></label><label>${tr("Apellidos")}<input name="apellidos" autocomplete="family-name" required maxlength="120"></label></div><div class="form-grid"><label>${tr("Correo electrónico")}<input name="email" type="email" autocomplete="email" required maxlength="254"></label><label>${tr("Teléfono (opcional)")}<input name="telefono" type="tel" autocomplete="tel" maxlength="35"></label></div><label>${tr("Mensaje")}<textarea name="mensaje" required maxlength="2000" placeholder="${tr("Me gustaría conocer más detalles…")}"></textarea></label><p class="form-note">${tr("Formulario de prueba. En esta fase no se envían ni guardan datos.")}</p><button class="action" type="submit">${tr("Probar formulario ↗")}</button><p class="quiet" role="status" hidden></p></form></div>`;consulta.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const p=e.currentTarget.querySelector('[role=status]');p.textContent=tr("Validación correcta. No se ha enviado ningún mensaje.");p.hidden=false;});consulta.showModal();consulta.scrollTop=0;}
+  function openZoom(w,photo){
+    const photos=[{src:w.imagenLocal||`assets/${w.imagen}-2000.webp`,alt:w.alt,titulo:w.titulo,texto:w.pieImagen},...(w.detalles||[]).map(photoInfo).filter(p=>p.src)];
+    let index=Math.max(0,photos.findIndex(p=>p.src===photoInfo(photo).src)), scale=1,x=0,y=0,baseW=0,baseH=0;
+    const multi=photos.length>1;
+    ampliacion.innerHTML=`<div class="viewer simple-viewer"><header class="viewer-top"><h2 id="titulo-ampliacion"></h2><button class="viewer-close" data-close type="button" aria-label="${tr('Cerrar ampliación')}" autofocus>×</button></header><div class="viewer-space" tabindex="0" aria-label="${tr('Imagen ampliable. Usa los botones, la rueda o dos dedos')}"><img draggable="false" alt=""></div><footer class="viewer-bottom"><p class="viewer-caption" hidden></p><div class="viewer-controls">${multi?`<button data-prev type="button" aria-label="${tr('Foto anterior')}">←</button><span class="viewer-count" aria-live="polite"></span>`:''}<button data-toggle-zoom type="button"><span aria-hidden="true">＋</span> ${tr('Ampliar')}</button>${multi?`<button data-next type="button" aria-label="${tr('Foto siguiente')}">→</button>`:''}</div></footer></div>`;
+    ampliacion.showModal();const viewer=ampliacion.firstElementChild,space=viewer.querySelector('.viewer-space'),img=space.querySelector('img'),q=s=>viewer.querySelector(s),points=new Map();let pinch=null,drag=null;
+    function draw(){const maxX=Math.max(0,(baseW*scale-space.clientWidth)/2),maxY=Math.max(0,(baseH*scale-space.clientHeight)/2);x=Math.max(-maxX,Math.min(maxX,x));y=Math.max(-maxY,Math.min(maxY,y));img.style.transform=`translate(${x}px,${y}px) scale(${scale})`;q('[data-toggle-zoom]').textContent=scale>1?'− '+tr('Ajustar'):'＋ '+tr('Ampliar');space.classList.toggle('zoomed',scale>1);}
+    function fit(){if(!img.naturalWidth)return;const f=Math.min((space.clientWidth-16)/img.naturalWidth,(space.clientHeight-16)/img.naturalHeight,1);baseW=img.naturalWidth*Math.max(.01,f);baseH=img.naturalHeight*Math.max(.01,f);img.style.width=baseW+'px';img.style.height=baseH+'px';draw();}
+    function zoom(next,cx=0,cy=0){const prev=scale;scale=Math.max(1,Math.min(5,next));x=cx-(cx-x)*scale/prev;y=cy-(cy-y)*scale/prev;draw();}
+    function toggle(cx=0,cy=0){if(scale>1){scale=1;x=y=0;draw();}else zoom(2,cx,cy);}
+    function show(i){index=Math.max(0,Math.min(photos.length-1,i));scale=1;x=y=0;points.clear();pinch=drag=null;const p=photos[index];q('h2').textContent=p.titulo||w.titulo;q('.viewer-caption').textContent=p.texto||'';q('.viewer-caption').hidden=!p.texto;if(multi){q('.viewer-count').textContent=`${index+1} / ${photos.length}`;q('[data-prev]').disabled=index===0;q('[data-next]').disabled=index===photos.length-1;}img.alt=p.alt||p.titulo||w.titulo;img.src=p.src;draw();if(img.complete)fit();}
+    img.addEventListener('load',fit);if(multi){q('[data-prev]').onclick=()=>show(index-1);q('[data-next]').onclick=()=>show(index+1);}q('[data-toggle-zoom]').onclick=()=>toggle();
+    function point(e){const r=space.getBoundingClientRect();return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};}function pair(){const [a,b]=points.values();return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+    space.addEventListener('wheel',e=>{e.preventDefault();const p=point(e);zoom(scale*(e.deltaY<0?1.13:.88),p.x,p.y);},{passive:false});
+    space.addEventListener('pointerdown',e=>{if(e.button>0||points.size>=2)return;space.setPointerCapture(e.pointerId);const p=point(e);points.set(e.pointerId,p);if(points.size===1){drag={...p,x0:x,y0:y,swipe:scale===1&&e.pointerType==='touch'};pinch=null;}if(points.size===2){pinch=pair();drag=null;}});
+    space.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;const p=point(e);points.set(e.pointerId,p);if(points.size===2){const next=pair();if(pinch&&pinch.d>0){zoom(scale*next.d/pinch.d,pinch.x,pinch.y);x+=next.x-pinch.x;y+=next.y-pinch.y;draw();}pinch=next;}else if(points.size===1&&drag){x=drag.x0+p.x-drag.x;y=drag.y0+p.y-drag.y;draw();}});
+    function release(e){if(!points.has(e.pointerId))return;const p=point(e),swipe=multi&&e.type==='pointerup'&&points.size===1&&drag?.swipe&&scale===1&&Math.abs(p.x-drag.x)>65&&Math.abs(p.x-drag.x)>Math.abs(p.y-drag.y)*1.5;const dir=drag&&p.x<drag.x?1:-1;points.delete(e.pointerId);pinch=null;drag=null;if(points.size===1){const p=points.values().next().value;drag={...p,x0:x,y0:y};}if(swipe)show(index+dir);}space.addEventListener('pointerup',release);space.addEventListener('pointercancel',release);space.addEventListener('lostpointercapture',release);
+    space.addEventListener('dblclick',e=>{const p=point(e);toggle(p.x,p.y);});
+    space.addEventListener('keydown',e=>{if(e.target!==space)return;const map={ArrowLeft:[35,0],ArrowRight:[-35,0],ArrowUp:[0,35],ArrowDown:[0,-35]};if(map[e.key]){e.preventDefault();if(scale===1&&multi&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))show(index+(e.key==='ArrowRight'?1:-1));else{x+=map[e.key][0];y+=map[e.key][1];draw();}}else if(e.key==='+'||e.key==='-'){e.preventDefault();zoom(scale*(e.key==='+'?1.35:1/1.35));}});
+    const resize=new ResizeObserver(fit);resize.observe(space);ampliacion.addEventListener('close',()=>resize.disconnect(),{once:true});show(index);
   }
-
-  function openArtwork(id) {
-    const work = artworks.find(item => item.id === id);
-    if (!work || !workDialog) return;
-    const image = workDialog.querySelector('[data-detail-image]');
-    image.src = work.image;
-    image.alt = work.alt;
-    workDialog.querySelector('[data-detail-title]').textContent = work.title;
-    workDialog.querySelector('[data-detail-category]').textContent = `ANVINEZ / ${work.kind}`;
-    workDialog.querySelector('[data-detail-description]').textContent = work.description;
-    const price = workDialog.querySelector('[data-detail-price]');
-    if (work.sold) {
-      price.textContent = 'Vendida';
-    } else if (Number.isFinite(work.priceDiscount) && Number.isFinite(work.priceNormal)) {
-      price.innerHTML = `<span class="discount-price"><del>${formatPrice(work.priceNormal)}</del><b>${formatPrice(work.priceDiscount)}</b></span><small class="price-note">Precios ficticios de demostración</small>`;
-    } else if (Number.isFinite(work.priceDiscount) || Number.isFinite(work.priceNormal)) {
-      const singlePrice = Number.isFinite(work.priceDiscount) ? work.priceDiscount : work.priceNormal;
-      price.innerHTML = `${formatPrice(singlePrice)}<small class="price-note">Precio ficticio de demostración</small>`;
-    } else {
-      price.textContent = 'Precio a consultar · Disponible';
-    }
-    const interest = workDialog.querySelector('[data-detail-interest]');
-    interest.textContent = work.sold ? 'CONSULTAR OBRAS SIMILARES ↗' : 'ME INTERESA ESTA OBRA ↗';
-    interest.onclick = () => showInquiry(work);
-    show(workDialog);
+  async function shareWork(w,button,copyOnly){
+    const link=new URL(workHref(w.id),location.href).href;
+    async function copy(status){try{await navigator.clipboard.writeText(link);status.textContent=tr("Enlace copiado.");}catch{status.innerHTML=`<input aria-label="${tr("Enlace de la obra")}" readonly value="${esc(link)}">`;status.firstElementChild.select();}}
+    if(copyOnly){await copy(button.closest('.detail-actions').querySelector('.share-status'));return;}
+    let dlg=document.querySelector('#compartir');if(!dlg){dlg=document.createElement('dialog');dlg.id='compartir';dlg.setAttribute('aria-labelledby','share-title');document.body.append(dlg);}
+    const u=encodeURIComponent(link),title=encodeURIComponent(`${w.titulo} — ANVINEZ`);
+    dlg.innerHTML=`<section class="share-panel">${closeButton(tr("Cerrar compartir"))}<h2 id="share-title">${tr("Compartir obra")}</h2><div class="share-preview">${pic(w,true)}<strong>${esc(w.titulo)}</strong></div><div class="share-options">${navigator.share?`<button type="button" data-native>${tr("Compartir desde el dispositivo ↗")}</button>`:''}<a href="https://wa.me/?text=${title}%20${u}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener noreferrer">Facebook ↗</a><a href="mailto:?subject=${title}&amp;body=${u}">${tr("Correo electrónico ↗")}</a><button type="button" data-share-copy>${tr("Copiar enlace")}</button></div><p class="share-help">${tr("Para Instagram, copia el enlace o utiliza el menú del dispositivo si está disponible.")}</p><p role="status" class="share-status"></p></section>`;
+    dlg.showModal();const status=dlg.querySelector('[role=status]');dlg.querySelector('[data-share-copy]').onclick=()=>copy(status);const native=dlg.querySelector('[data-native]');if(native)native.onclick=async()=>{try{await navigator.share({title:w.titulo,url:link});}catch(e){if(e.name!=='AbortError')status.textContent=tr("No se ha podido abrir el menú. Puedes copiar el enlace.");}};
   }
-
-  document.addEventListener('click', event => {
-    const card = event.target.closest('[data-work]');
-    if (card) openArtwork(card.dataset.work);
-    if (event.target.closest('[data-contact]')) showInquiry(null);
-    if (event.target.closest('[data-request-custom]')) {
-      showInquiry(null);
-      document.getElementById('inquiry-work').textContent = 'Solicitud de encargo personalizado';
-      document.querySelector('#inquiry-form [name="mensaje"]').value =
-        'Me gustaría consultar la posibilidad de encargar una obra. Tengo en mente estas medidas, colores y temática: ';
-    }
-    const closeButton = event.target.closest('[data-close-dialog]');
-    if (closeButton) close(closeButton.closest('dialog'));
+  if(window.AnvinezPreview){const work=obras.find(x=>x.id===window.AnvinezPreview);if(work)openDetail(work);document.addEventListener('click',e=>{if(e.target.closest('a,[data-share],[data-copy],[data-interest],#logo-menu,.header-trigger')){e.preventDefault();e.stopImmediatePropagation();}},true);document.addEventListener('change',e=>{if(e.target.matches('[data-language]'))e.stopImmediatePropagation();},true);}
+  document.addEventListener('click',e=>{
+    const opener=e.target.closest('[data-open-work]');if(opener&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){const w=obras.find(x=>x.id===opener.dataset.openWork);if(w){e.preventDefault();openDetail(w);}return;}
+    const step=e.target.closest('[data-step-work]');if(step&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){const w=obras.find(x=>x.id===step.dataset.stepWork);if(w){e.preventDefault();openDetail(w);}return;}
+    const closing=e.target.closest('[data-close]');if(closing){closing.closest('dialog').close();return;}
+    const interest=e.target.closest('[data-interest]');if(interest){openInquiry(obras.find(x=>x.id===interest.dataset.interest));return;}
+    const zoom=e.target.closest('[data-zoom]');if(zoom){const w=obras.find(x=>x.id===zoom.dataset.zoom);if(w)openZoom(w,{texto:w.pieImagen});return;}
+    const photo=e.target.closest('[data-detail-photo]');if(photo){const w=obras.find(x=>x.id===photo.dataset.detailPhoto);if(w)openZoom(w,w.detalles[Number(photo.dataset.photoIndex)]);return;}
+    const share=e.target.closest('[data-share],[data-copy]');if(share){const w=obras.find(x=>x.id===(share.dataset.share||share.dataset.copy));if(w)shareWork(w,share,share.hasAttribute('data-copy'));}
   });
-
-  [workDialog, contactDialog, expoDialog].forEach(dialog => {
-    if (!dialog) return;
-    dialog.addEventListener('click', e => {
-      if (e.target === dialog) close(dialog);
-    });
-    dialog.addEventListener('close', () => {
-      if (!modalOpen()) {
-        document.body.classList.remove('dialog-open');
-        if (returnFocus && document.contains(returnFocus)) returnFocus.focus();
-      }
-    });
-  });
-
-  const form = document.getElementById('inquiry-form');
-  if (form) {
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      if (!form.reportValidity()) return;
-      // Nunca se envían, guardan ni registran los datos de este formulario.
-      form.reset();
-      const status = document.getElementById('form-status');
-      status.hidden = false;
-      status.textContent = 'Vista previa: así se mostraría la confirmación. No se ha enviado ningún mensaje.';
-    });
-  }
-  document.querySelectorAll('[data-year]').forEach(el => el.textContent = String(new Date().getFullYear()));
 })();

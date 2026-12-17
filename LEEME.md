@@ -1,52 +1,21 @@
-# ANVINEZ · Cuatro estilos para la galería
+# ANVINEZ — Frontend de demostración · Fase 9
 
-## Cómo abrirlos
-
-1. Descomprime `ANVINEZ_4_Estilos.zip` en una carpeta.
-2. Abre `index.html` con Chrome, Edge o Firefox.
-3. Selecciona cualquiera de los **cuatro estilos**. Dentro de cada página, usa «← ESTILOS» o los números 01–04 de la barra superior para cambiar de propuesta.
-4. Baja a «Obras», prueba los filtros y pulsa una imagen para consultar su ficha. El formulario es solo una simulación.
-
-Puedes abrir los HTML directamente o utilizar Live Server desde Visual Studio Code. Todo el código es **HTML5, CSS3 y JavaScript puro**, sin librerías de interfaz, sin instalación ni compilación.
-
-## Las cuatro opciones
-
-- **01 · Galería editorial** (`editorial.html`): fondo crema, grandes títulos, imágenes y composición asimétrica.
-- **02 · Manifiesto visual** (`manifesto.html`): tipografía grande, composiciones atrevidas, más expresivo y con menor presencia del amarillo.
-- **03 · Archivo nocturno** (`nocturno.html`): oscura, inmersiva, con luz teatral y protagonismo de las obras.
-- **04 · Estudio ANVINEZ** (`atelier.html`): nueva combinación de la elegancia editorial con un panel oscuro y detalles cromáticos inspirados en la pintura. Esta opción es el punto de partida recomendado.
-
-`index.html` es **únicamente el selector visual**. No tiene notas comerciales, advertencias largas ni presentación del proyecto.
-
-## Contenido de esta demostración
-
-- Cinco fotografías aportadas, optimizadas en formato WebP e incluidas localmente.
-- Galería, filtros por «Todas», «Disponibles» y «Vendidas», ficha ampliada de la obra, botón de consulta y formulario simulado con la obra seleccionada.
-- Versión responsive: galería de una columna en móviles pequeños, navegación de «Obras»/«Contacto» visible, fichas y formulario a pantalla completa con campos que evitan el zoom automático en iPhone.
-- Animaciones discretas y alternativa accesible para usuarios que prefieren reducir el movimiento.
-
-**IMPORTANTE, SOLO PARA QUIEN DESARROLLA LA WEB:** Los títulos «Retrato azul» y «En reposo» son identificadores descriptivos, no títulos oficiales. Las descripciones también son orientativas. El estado de **«Estrella de Levante» como vendida es inventado exclusivamente para mostrar el filtro**, no está confirmado. Los datos definitivos, las fechas, la técnica y las medidas hay que pedirlos al artista. En las fichas no se publican precios ficticios; aparecen como «Precio a consultar».
-
-**El formulario no envía, guarda ni registra información.** Si se pulsa el botón, se muestra un aviso honesto de que no se ha enviado nada. No hay bases de datos, cuentas, autenticación, pagos ni backend. Los campos sirven solo para enseñar la experiencia visual. Los datos no deben introducirse como si fuese una consulta real.
-
-Antes de la entrega comercial faltaría elegir diseño y textos aprobados por ANVINEZ, conectar Supabase con Auth/RLS, almacenar las obras de forma protegida, integrar el formulario real con medidas antispam, cumplir RGPD y configurar dominio, hosting y mantenimiento.
+## Abrir
+Abrir `index.html` y `admin.html` con Live Server en VS Code, desde la misma carpeta y mismo puerto. No requiere npm, servidor de aplicaciones ni base de datos para la demostración. Las fuentes Playfair Display y Lato se cargan desde Google Fonts; hay fuentes de reserva.
 
 ## Estructura
+- `index.html`: resumen de técnicas y selección de obras.
+- `tecnica.html?id=oleo`: técnica, índice de colecciones y obras sueltas.
+- `obra.html?id=respect-kids`: enlace permanente de una obra. En la galería, se abre una ficha superpuesta.
+- `fragmentos.html` y `contacto.html`: presentación y contacto general.
+- `admin.html`: gestor de demostración local, sin contraseña.
+- `js/catalogo.js`: catálogo inicial y adaptador temporal de almacenamiento.
+- `js/app.js`, `js/idiomas.js`, `css/styles.css`: web pública, idiomas y presentación.
+- `js/admin.js`, `js/admin-tools.js`, `css/admin.css`: edición y gestión local.
+- `js/qr-local.js`, `QR-LICENSE.txt`: generador local de códigos QR y licencia.
+- `assets/`: fotografías optimizadas y sello oficial.
 
-```text
-ANVINEZ_Redisenio/
-├── index.html           Selector de cuatro estilos
-├── editorial.html       01
-├── manifesto.html       02
-├── nocturno.html        03
-├── atelier.html         04 (nuevo)
-├── css/
-│   ├── chooser.css     Selector
-│   └── styles.css      Las cuatro webs y adaptación móvil
-├── js/
-│   └── app.js          Obras y comportamiento
-├── assets/              Cinco pinturas en WebP
-└── PRESUPUESTO_Y_HORAS.md
-```
+## Guardado y publicación
+Usar el mismo navegador y el mismo origen para conservar los cambios. Exportar el catálogo JSON desde Ajustes antes de actualizar o restaurar datos. La demostración no es un sistema privado ni un servicio de publicación real. No publicar el panel en producción sin autenticación y permisos en servidor. No hay suscripciones, envío de consultas ni estadísticas reales.
 
-La única conexión externa del diseño son las fuentes de Google Fonts; si no hay Internet, el navegador usará fuentes alternativas.
+El diseño está sujeto a aprobación del cliente. Las asignaciones de técnicas, títulos descriptivos y textos de ejemplo no son información artística confirmada. La política de precios y la arquitectura exacta de IONOS siguen pendientes de decisión. Ver `FASE9.md` para los cambios y las pruebas de esta actualización.
