@@ -1,6 +1,15 @@
 /* Interfaz y traducciones locales. El contenido original no se modifica. */
 (() => {
 const dictionary = {
+"ANVINEZ · más allá de lo visible. Galería digital de pintura.": {en:"ANVINEZ · beyond the visible. Digital painting gallery.",de:"ANVINEZ · jenseits des Sichtbaren. Digitale Gemäldegalerie.",fr:"ANVINEZ · au-delà du visible. Galerie numérique de peinture."},
+"El arte empieza con una conversación.": {"en": "Art begins with a conversation.", "de": "Kunst beginnt mit einem Gespräch.", "fr": "L’art commence par une conversation."}, "Obras visibles:": {"en": "Visible artworks:", "de": "Sichtbare Werke:", "fr": "Œuvres visibles :"},
+"Filtrar obras": {"en": "Filter artworks", "de": "Werke filtern", "fr": "Filtrer les œuvres"},
+"Buscar obras": {"en": "Search artworks", "de": "Werke suchen", "fr": "Rechercher des œuvres"},
+"Título o descripción": {"en": "Title or description", "de": "Titel oder Beschreibung", "fr": "Titre ou description"},
+"Todas": {"en": "All", "de": "Alle", "fr": "Toutes"},
+"Todos": {"en": "All", "de": "Alle", "fr": "Tous"},
+"Limpiar filtros": {"en": "Clear filters", "de": "Filter zurücksetzen", "fr": "Effacer les filtres"},
+
   "Inicio": {
     "en": "Home",
     "de": "Startseite",
@@ -519,8 +528,8 @@ const dictionary = {
 };
 const languages={es:'Español',en:'English',de:'Deutsch',fr:'Français'};
 const key='anvinez.idioma.v1';
-const valid=l=>Object.hasOwn(languages,l);
-let lang='es';try{const q=new URLSearchParams(location.search).get('lang');const saved=localStorage.getItem(key);lang=valid(q)?q:valid(saved)?saved:'es';if(valid(q))localStorage.setItem(key,q);}catch{}
+const valid=l=>Object.prototype.hasOwnProperty.call(languages,l);
+let lang='es';try{const q=new URLSearchParams(location.search).get('lang');if(valid(q))lang=q;else {const saved=localStorage.getItem(key);if(valid(saved))lang=saved;}if(valid(q))localStorage.setItem(key,q);}catch{}
 const tr=s=>dictionary[s]?.[lang]??s;
 const builtIn=(item,type,field)=>{
  if(type==='tecnicas' && field==='nombre' && ({oleo:'Óleo',acuarela:'Acuarela',mixta:'Técnica Mixta',boligrafo:'Bolígrafo'})[item.id]===item.nombre)return tr(item.nombre);
